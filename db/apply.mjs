@@ -42,22 +42,37 @@ function seedSql() {
   return `begin;\n${out.join("\n")}\ncommit;`;
 }
 
+const PROJECT = "zujzqgrizfmnqvyrgteg";
+const POOLER = new RegExp(`^postgres(ql)?://postgres\\.${PROJECT}:[^/?]+@[\\w.-]+:6543/postgres(\\?.*)?$`);
+
+/** Xatoni Vercel oynasida bir qarashda tushunarli qilib yozadi va to'xtaydi. Manzil (ichida parol bor) hech qachon chiqarilmaydi. */
+function stop(message) {
+  console.error(`\nXATO: ${message}\n`);
+  process.exit(1);
+}
+
 const url = process.env.DATABASE_URL?.trim();
-if (url && /\[|\]/.test(url)) throw new Error("DATABASE_URL ichida [YOUR-PASSWORD] qolib ketgan: qavslari bilan o'chirib, o'rniga parolni yozing.");
 if (!url && process.env.VERCEL_ENV === "preview") {
   console.log("Sinov nusxasi (preview): baza ulanmagan, bu qadam o'tkazib yuborildi.");
   process.exit(0);
 }
-if (!url) throw new Error("DATABASE_URL sozlanmagan");
-if (process.env.VERCEL && !url.includes("zujzqgrizfmnqvyrgteg")) throw new Error("DATABASE_URL boshqa loyihaniki. Supabase'dagi zulxumorarabtili loyihasidan oling.");
+if (!url) stop("DATABASE_URL sozlanmagan.");
+if (/[[\]]/.test(url)) stop("DATABASE_URL ichida [YOUR-PASSWORD] qolib ketgan: qavslari bilan o'chirib, o'rniga parolni yozing.");
+if (process.env.VERCEL && !url.includes(PROJECT)) stop("DATABASE_URL boshqa loyihaniki. Supabase'dagi zulxumorarabtili loyihasidan oling.");
+if (process.env.VERCEL && !POOLER.test(url))
+  stop("DATABASE_URL to'g'ri nusxalanmagan. Supabase'da Connect, Direct, Transaction pooler manzilini oling: u postgresql:// bilan boshlanadi va ichida pooler.supabase.com:6543 bor. Qo'shtirnoq qo'ymang, parolda / yoki ? belgisi bo'lmasin.");
 const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
 const sql = postgres(url, { prepare: false, max_pipeline: 1, max: 1, onnotice: () => {}, ssl: local ? false : "require" });
+await sql`select 1`.catch((e) =>
+  stop(e.code === "28P01" || /password|authentication|sasl/i.test(e.message)
+    ? "baza paroli mos kelmadi. DATABASE_URL ichidagi parolni tekshiring. Parolni hozirgina almashtirgan bo'lsangiz, 2 daqiqa kutib, Redeploy ni bosing."
+    : `bazaga ulanib bo'lmadi (${e.code ?? e.name}).`));
 await sql.unsafe(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 // Fayl ombori kalitining xeshi (lib/auth.ts: filesKey). Bot tokeni almashsa, keyingi deploy uni yangilaydi.
 const [{ secret }] = await sql.unsafe("select to_regclass('private.app_secret') is not null as secret");
 if (secret) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  if (!token) throw new Error("TELEGRAM_BOT_TOKEN sozlanmagan");
+  if (!token) stop("TELEGRAM_BOT_TOKEN sozlanmagan.");
   const key = createHmac("sha256", token).update("files").digest("hex");
   const hash = createHash("sha256").update(key).digest("hex");
   await sql.unsafe(`begin; delete from private.app_secret; insert into private.app_secret values ('${hash}'); commit;`);

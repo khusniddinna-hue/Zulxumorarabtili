@@ -7,7 +7,12 @@ if (process.env.VERCEL_ENV !== "production" || !host) {
   console.log("Bot ulanmadi: bu production emas.");
   process.exit(0);
 }
-if (!token) throw new Error("TELEGRAM_BOT_TOKEN sozlanmagan");
+/** Xatoni Vercel oynasida bir qarashda tushunarli qilib yozadi va to'xtaydi. */
+function stop(message) {
+  console.error(`\nXATO: ${message}\n`);
+  process.exit(1);
+}
+if (!token) stop("TELEGRAM_BOT_TOKEN sozlanmagan.");
 
 const api = process.env.TELEGRAM_API ?? "https://api.telegram.org";
 async function telegram(method, body = {}) {
@@ -26,9 +31,9 @@ try {
   console.warn("Telegram javob bermadi. Botni ilovadagi Boshqaruv, Bot bo'limidan ulang.");
   process.exit(0);
 }
-if (!me.ok) throw new Error("TELEGRAM_BOT_TOKEN noto'g'ri. BotFather bergan tokenni to'liq nusxalang.");
+if (!me.ok) stop("TELEGRAM_BOT_TOKEN noto'g'ri. BotFather bergan tokenni to'liq nusxalang.");
 const hook = `https://${host}/api/telegram`;
-if (info.result?.url && info.result.url !== hook) throw new Error(`@${me.result.username} boshqa ilovaga ulangan. Bu ilova uchun BotFather'da yangi bot oching.`);
+if (info.result?.url && info.result.url !== hook) stop(`@${me.result.username} boshqa ilovaga ulangan. Bu ilova uchun BotFather'da yangi bot oching.`);
 
 const done = [
   await telegram("setWebhook", { url: hook, secret_token: createHmac("sha256", token).update("webhook").digest("hex"), allowed_updates: ["message"] }),
