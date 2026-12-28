@@ -1,4 +1,4 @@
--- Supabase loyihasiga bir marta qo'llangan (migration: storage_and_teachers). Takrorlash shart emas.
+-- Supabase loyihasiga bir marta qo'llangan (migration: storage_and_teachers, app_role). Takrorlash shart emas.
 create schema private;
 revoke all on schema private from public;
 create table private.app_secret (hash text primary key);
@@ -19,3 +19,11 @@ values ('uploads', 'uploads', false, 4194304, array['image/*', 'audio/*']);
 create policy "app uploads insert" on storage.objects for insert to anon with check (bucket_id = 'uploads' and (select private.is_app()));
 create policy "app uploads select" on storage.objects for select to anon using (bucket_id = 'uploads' and (select private.is_app()));
 create policy "app uploads delete" on storage.objects for delete to anon using (bucket_id = 'uploads' and (select private.is_app()));
+
+-- Ilova bazaga shu alohida foydalanuvchi bilan ulanadi: postgres paroli kerak emas, huquqi faqat o'z jadvallariga yetadi.
+-- Parolni baza o'zi yaratgan va u faqat Vercel'dagi DATABASE_URL ichida saqlanadi. Almashtirish: CLAUDE.md, "Deploy".
+create role app login; -- paroli bilan
+grant app to postgres;
+grant usage, create on schema public, private to app;
+alter table public.teachers owner to app;
+alter table private.app_secret owner to app;

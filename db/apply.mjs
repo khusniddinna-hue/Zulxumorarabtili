@@ -43,7 +43,7 @@ function seedSql() {
 }
 
 const PROJECT = "zujzqgrizfmnqvyrgteg";
-const POOLER = new RegExp(`^postgres(ql)?://postgres\\.${PROJECT}:[^/?]+@[\\w.-]+:6543/postgres(\\?.*)?$`);
+const POOLER = new RegExp(`^postgres(ql)?://\\w+\\.${PROJECT}:[^/?]+@[\\w.-]+:6543/postgres(\\?.*)?$`);
 
 /** Xatoni Vercel oynasida bir qarashda tushunarli qilib yozadi va to'xtaydi. Manzil (ichida parol bor) hech qachon chiqarilmaydi. */
 function stop(message) {
@@ -57,10 +57,10 @@ if (!url && process.env.VERCEL_ENV === "preview") {
   process.exit(0);
 }
 if (!url) stop("DATABASE_URL sozlanmagan.");
-if (/[[\]]/.test(url)) stop("DATABASE_URL ichida [YOUR-PASSWORD] qolib ketgan: qavslari bilan o'chirib, o'rniga parolni yozing.");
+if (/[[\]]|:(YOUR-PASSWORD|PAROL)@/i.test(url)) stop("DATABASE_URL ichida parol o'rnidagi yozuv qolib ketgan: uni (qavslari bilan) o'chirib, o'rniga parolni yozing.");
 if (process.env.VERCEL && !url.includes(PROJECT)) stop("DATABASE_URL boshqa loyihaniki. Supabase'dagi zulxumorarabtili loyihasidan oling.");
 if (process.env.VERCEL && !POOLER.test(url))
-  stop("DATABASE_URL to'g'ri nusxalanmagan. Supabase'da Connect, Direct, Transaction pooler manzilini oling: u postgresql:// bilan boshlanadi va ichida pooler.supabase.com:6543 bor. Qo'shtirnoq qo'ymang, parolda / yoki ? belgisi bo'lmasin.");
+  stop("DATABASE_URL to'g'ri nusxalanmagan. U postgresql:// bilan boshlanadi, :6543/postgres bilan tugaydi. Qo'shtirnoqsiz, bo'sh joysiz qo'ying.");
 const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
 const sql = postgres(url, { prepare: false, max_pipeline: 1, max: 1, onnotice: () => {}, ssl: local ? false : "require" });
 await sql`select 1`.catch((e) =>

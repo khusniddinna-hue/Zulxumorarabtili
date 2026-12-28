@@ -19,10 +19,10 @@ Vercel'dagi muhit o'zgaruvchilari (faqat Production):
 
 | Nomi | Qayerdan |
 | --- | --- |
-| `DATABASE_URL` | Supabase, **Connect**, **Transaction pooler** (port 6543), parol qo'yilgan holda |
+| `DATABASE_URL` | `postgresql://app.zujzqgrizfmnqvyrgteg:PAROL@aws-1-eu-west-1.pooler.supabase.com:6543/postgres` |
 | `TELEGRAM_BOT_TOKEN` | @BotFather |
 
-Supabase loyihasi: `zujzqgrizfmnqvyrgteg` (`eu-west-1`). `db/supabase.sql` unga qo'llangan. Fayl ombori kaliti bot tokenidan hosil qilinadi (`filesKey`), xeshini build bazaga yozadi. O'qituvchilar `teachers` jadvalida (username, kichik harflarda); sinov uchun `ADMIN_USERNAMES` ham ishlaydi.
+Supabase loyihasi: `zujzqgrizfmnqvyrgteg` (`eu-west-1`). `db/supabase.sql` unga qo'llangan. Ilova `app` degan alohida baza foydalanuvchisi bilan ulanadi (jadvallar egasi ham u), `postgres` paroli hech qayerda ishlatilmaydi. `app` parolini almashtirish: `alter role app password '...'`, so'ng Vercel'da `DATABASE_URL` ni yangilab, qayta deploy qilish. Fayl ombori kaliti bot tokenidan hosil qilinadi (`filesKey`), xeshini build bazaga yozadi. O'qituvchilar `teachers` jadvalida (username, kichik harflarda); sinov uchun `ADMIN_USERNAMES` ham ishlaydi.
 
 Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hududida, chunki baza Irlandiyada.
 
