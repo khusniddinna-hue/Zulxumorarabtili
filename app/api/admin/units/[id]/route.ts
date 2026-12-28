@@ -5,7 +5,8 @@ import { adminRoute, intParam, required, text } from "@/lib/route";
 export const PATCH = adminRoute(async ({ req, params }) => {
   const b = await req.json();
   await db()`update units set title = ${required(b.title, "Bo‘lim nomi", 120)}, arabic = ${text(b.arabic, 20)},
-    published = ${!!b.published} where id = ${intParam(params.id)}`;
+    published = ${!!b.published},
+    group_id = ${b.group_id === undefined ? db()`group_id` : b.group_id === null ? null : intParam(b.group_id)} where id = ${intParam(params.id)}`;
 });
 
 export const DELETE = adminRoute(async ({ params }) => {

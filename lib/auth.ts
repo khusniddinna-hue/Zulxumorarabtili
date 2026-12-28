@@ -28,7 +28,7 @@ function verifyInitData(initData: string) {
   if (hash.length !== expected.length || !timingSafeEqual(hash, expected)) return null;
   if (Date.now() / 1000 - Number(params.get("auth_date")) > MAX_AGE) return null;
   return JSON.parse(params.get("user") ?? "null") as {
-    id: number; first_name?: string; last_name?: string; username?: string; photo_url?: string;
+    id: number; first_name?: string; last_name?: string; username?: string; photo_url?: string; allows_write_to_pm?: boolean;
   } | null;
 }
 
@@ -48,8 +48,9 @@ export async function requireUser(req: Request): Promise<User> {
     on conflict (id) do update set
       first_name = excluded.first_name, last_name = excluded.last_name, username = excluded.username,
       photo_url = excluded.photo_url, last_seen = now(),
+      bot_blocked = users.bot_blocked and not ${!!tg.allows_write_to_pm},
       role = case when excluded.role = 'admin' then 'admin' else users.role end
-    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text`;
+    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text, notify, group_id, paid_until`;
   return user;
 }
 

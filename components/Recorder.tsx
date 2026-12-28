@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { hush } from "@/lib/speech";
 import { Icon } from "./icons";
 import { useApp } from "./ui";
 
 const LIMIT = 180; // soniya
 
-export default function Recorder({ onDone, label = "Ovoz yozish", disabled }: { onDone(f: File): void; label?: string; disabled?: boolean }) {
+export default function Recorder({ onDone, label = "Ovoz yozish", disabled, limit = LIMIT, big }: { onDone(f: File): void; label?: string; disabled?: boolean; limit?: number; big?: boolean }) {
   const { toast } = useApp();
   const [seconds, setSeconds] = useState(-1);
   const rec = useRef<MediaRecorder | null>(null);
@@ -14,17 +15,18 @@ export default function Recorder({ onDone, label = "Ovoz yozish", disabled }: { 
 
   useEffect(() => {
     if (seconds < 0) return;
-    if (seconds >= LIMIT) return stop();
+    if (seconds >= limit) return stop();
     const t = setTimeout(() => setSeconds((s) => (s < 0 ? s : s + 1)), 1000);
     return () => clearTimeout(t);
-  }, [seconds]);
+  }, [seconds, limit]);
   useEffect(() => { cancelled.current = false; return () => { cancelled.current = true; stop(); }; }, []);
 
   const start = async () => {
+    hush();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (cancelled.current) return stream.getTracks().forEach((t) => t.stop());
-      const mimeType = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((m) => MediaRecorder.isTypeSupported(m));
+      const mimeType = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((m) => MediaRecorder.isTypeSupported(m));
       const r = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 48000 });
       const chunks: Blob[] = [];
       r.ondataavailable = (e) => chunks.push(e.data);
@@ -44,6 +46,6 @@ export default function Recorder({ onDone, label = "Ovoz yozish", disabled }: { 
   };
 
   return seconds < 0
-    ? <button type="button" className="btn soft s" disabled={disabled} onClick={start}><Icon name="mic" size={20} />{label}</button>
-    : <button type="button" className="btn s" onClick={stop}><Icon name="stop" size={20} />To‘xtatish <span className="num">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span></button>;
+    ? <button type="button" className={big ? "btn" : "btn soft s"} disabled={disabled} onClick={start}><Icon name="mic" size={20} />{label}</button>
+    : <button type="button" className={big ? "btn" : "btn s"} onClick={stop}><Icon name="stop" size={20} />To‘xtatish <span className="num">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span></button>;
 }

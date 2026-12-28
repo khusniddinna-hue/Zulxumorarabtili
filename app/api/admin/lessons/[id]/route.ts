@@ -1,11 +1,13 @@
+import { createHash } from "node:crypto";
 import { after } from "next/server";
+import { audience } from "@/lib/access";
 import { HttpError } from "@/lib/auth";
-import { notifyStudents } from "@/lib/bot";
+import { broadcast } from "@/lib/bot";
 import { db } from "@/lib/db";
 import { adminRoute, intParam, required, text } from "@/lib/route";
 import type { Question, Word } from "@/lib/types";
 
-export const maxDuration = 60; // ko‘p o‘quvchiga xabar yuborishga vaqt kerak
+export const maxDuration = 300; // ko‘p o‘quvchiga xabar yuborishga vaqt kerak
 
 // Butun darsni bir yo‘la saqlaydi. id’si bor so‘z/savollar yangilanadi (o‘quvchi natijasi saqlanadi), ro‘yxatda yo‘qlari o‘chadi.
 export const PUT = adminRoute(async ({ req, params }) => {
@@ -21,9 +23,11 @@ export const PUT = adminRoute(async ({ req, params }) => {
     return { ...q, options };
   });
 
-  await db().begin(async (tx) => {
+  const homework = text(b.homework, 3000);
+  const before = await db().begin(async (tx) => {
+    const [old] = await tx`select homework from lessons where id = ${id} for update`;
     const [found] = await tx`update lessons set title = ${required(b.title, "Dars nomi", 120)}, arabic = ${text(b.arabic, 20)},
-      summary = ${text(b.summary, 300)}, video_url = ${video}, body = ${text(b.body, 20000)}, homework = ${text(b.homework, 3000)},
+      summary = ${text(b.summary, 300)}, video_url = ${video}, body = ${text(b.body, 20000)}, homework = ${homework},
       published = ${!!b.published} where id = ${id} returning id`;
     if (!found) throw new HttpError(404, "Dars topilmadi.");
 
@@ -45,16 +49,27 @@ export const PUT = adminRoute(async ({ req, params }) => {
       else await tx`insert into questions (lesson_id, prompt, options, answer, explanation, position)
         values (${id}, ${prompt}, ${options}, ${q.answer}, ${explanation}, ${position})`;
     }
+    return old.homework as string;
   });
 
+  if (!b.published) return;
   // "Yangi dars" xabari har bir dars uchun faqat bir marta va faqat o‘quvchi uni ko‘ra olsa yuboriladi.
-  if (!b.published || !b.notify) return;
-  const [fresh] = await db()`update lessons l set announced = true from units u
-    where l.id = ${id} and not l.announced and l.published and u.id = l.unit_id and u.published returning l.title, l.summary`;
-  if (!fresh) return;
-  after(() => notifyStudents(`Yangi dars chiqdi: ${fresh.title} 📖${fresh.summary ? `\n\n${fresh.summary}` : ""}`, id));
-  const [{ n }] = await db()`select count(*)::int as n from users where role = 'student'`;
-  return { ok: true, notified: n };
+  const [fresh] = b.notify ? await db()`update lessons l set announced = true from units u
+    where l.id = ${id} and not l.announced and l.published and u.id = l.unit_id and u.published returning l.title, l.summary` : [];
+  if (fresh) {
+    const message = `Yangi dars chiqdi: ${fresh.title} 📖${fresh.summary ? `\n\n${fresh.summary}` : ""}${homework ? "\n\nUyga vazifasi ham bor." : ""}`;
+    return send(`lesson:${id}`, message, "Darsni ochish", `lesson-${id}`);
+  }
+  // Oldin chiqqan darsga vazifa qo‘shilsa yoki o‘zgarsa, "Yangi vazifa" xabari.
+  if (b.notify_homework && homework && homework !== before)
+    return send(`homework:${id}:${createHash("sha1").update(homework).digest("hex").slice(0, 12)}`,
+      `Yangi vazifa: ${b.title} 📝\n\n${homework.slice(0, 500)}`, "Vazifani ochish", `homework-${id}`, true);
+
+  async function send(ref: string, message: string, button: string, go: string, common = false) {
+    const students = await audience(id, { common });
+    after(() => broadcast(ref, students.map((s) => ({ id: s.id, text: message, button, go }))));
+    return { ok: true, notified: students.length };
+  }
 });
 
 export const DELETE = adminRoute(async ({ params }) => {

@@ -1,3 +1,4 @@
+import { inGroup } from "@/lib/access";
 import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { audioFor } from "@/lib/lessons";
@@ -13,7 +14,7 @@ export const GET = userRoute(async ({ user }) => {
     select w.id, w.arabic, w.translit, w.translation, w.example, w.example_translit, w.example_translation,
       coalesce(wp.box, 0) as box
     from words w join lessons l on l.id = w.lesson_id and l.published
-    join units u on u.id = l.unit_id and u.published
+    join units u on u.id = l.unit_id and u.published and ${inGroup(user)}
     join lesson_progress p on p.lesson_id = l.id and p.user_id = ${user.id} and p.viewed_at is not null
     left join word_progress wp on wp.word_id = w.id and wp.user_id = ${user.id}
     where wp.due is null or wp.due <= ${TODAY()}

@@ -6,7 +6,7 @@ import type { Lesson, Question, Word } from "@/lib/types";
 import { Icon } from "./icons";
 import { videoSource } from "./Lesson";
 import { isArabic, lessonTexts, soundKey, type Voiced } from "@/lib/arabic";
-import { dropTeacherAudio, hasMachineVoice, setTeacherAudio } from "@/lib/speech";
+import { cleanVoice, dropTeacherAudio, hasMachineVoice, setTeacherAudio } from "@/lib/speech";
 import Recorder from "./Recorder";
 import { Ar, Header, Loading, Mixed, Segmented, Sheet, Sound, useAction, useApp } from "./ui";
 
@@ -31,18 +31,20 @@ function quizFromWords(words: Word[]): Question[] {
 }
 
 export default function Editor({ lesson }: { lesson: number }) {
-  const { pop, refresh, toast, guard } = useApp();
+  const { home, pop, refresh, toast, guard } = useApp();
   const { busy, run } = useAction();
   const [l, setL] = useState<Lesson | null>(null);
   const [error, setError] = useState("");
   const [part, setPart] = useState<"main" | "words" | "quiz" | "voice">("main");
   const [notify, setNotify] = useState(true);
+  const [notifyTask, setNotifyTask] = useState(true);
+  const saved = useRef(""); // bazadagi vazifa matni
   const [dirty, setDirty] = useState(false);
   const [asking, setAsking] = useState<"leave" | "delete" | null>(null);
   const [bulk, setBulk] = useState<string | null>(null);
   const [word, setWord] = useState<Word | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
-  const load = () => { setError(""); return api<Lesson>(`lessons/${lesson}`).then((x) => { setTeacherAudio(x.audio); setL(x); }, (e) => setError(e.message)); };
+  const load = () => { setError(""); return api<Lesson>(`lessons/${lesson}`).then((x) => { setTeacherAudio(x.audio); saved.current = x.homework; setL(x); }, (e) => setError(e.message)); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [lesson]);
 
@@ -63,8 +65,10 @@ export default function Editor({ lesson }: { lesson: number }) {
 
   if (!l) return <><Header title="Darsni tahrirlash" /><Loading error={error} retry={load} /></>;
   const set = (patch: Partial<Lesson>) => { setL({ ...l, ...patch }); setDirty(true); };
+  const visible = l.published && !!home.units.find((u) => u.id === l.unit_id)?.published;
+  const newTask = visible && l.announced && !!l.homework.trim() && l.homework.trim() !== saved.current;
   const save = () => run(async () => {
-    const r = await api<{ notified?: number }>(`admin/lessons/${lesson}`, { method: "PUT", body: { ...l, notify } });
+    const r = await api<{ notified?: number }>(`admin/lessons/${lesson}`, { method: "PUT", body: { ...l, notify, notify_homework: newTask && notifyTask } });
     await Promise.all([load(), refresh()]);
     setDirty(false); haptic.success(); toast(r.notified ? `Saqlandi, ${r.notified} ta o‘quvchiga xabar yuborilmoqda` : "Saqlandi");
   });
@@ -82,7 +86,7 @@ export default function Editor({ lesson }: { lesson: number }) {
       {part === "main" && <>
         <div className="card row"><span className="grow"><h3>O‘quvchilarga ko‘rinsin</h3><span className="muted small">{l.published ? "Dars hammaga ochiq" : "Qoralama, faqat o‘qituvchilar ko‘radi"}</span></span>
           <button className="switch" role="switch" aria-label="O‘quvchilarga ko‘rinsin" aria-checked={l.published} onClick={() => set({ published: !l.published })} /></div>
-        {l.published && !l.announced && <div className="card row"><span className="grow"><h3>Bot xabar yuborsin</h3><span className="muted small">{notify ? "Saqlaganingizda barcha o‘quvchilarga \"Yangi dars chiqdi\" xabari boradi" : "Xabar yuborilmaydi"}</span></span>
+        {visible && !l.announced && <div className="card row"><span className="grow"><h3>Bot xabar yuborsin</h3><span className="muted small">{notify ? "Saqlaganingizda darsni ocha oladigan o‘quvchilarga \"Yangi dars chiqdi\" xabari boradi" : "Xabar yuborilmaydi"}</span></span>
           <button className="switch" role="switch" aria-label="Bot xabar yuborsin" aria-checked={notify} onClick={() => { setNotify(!notify); setDirty(true); }} /></div>}
         <div className="row" style={{ alignItems: "flex-start" }}>
           <label className="field grow">Dars nomi<input value={l.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} /></label>
@@ -94,6 +98,8 @@ export default function Editor({ lesson }: { lesson: number }) {
         <label className="field">Dars matni<textarea rows={12} value={l.body} onChange={(e) => set({ body: e.target.value })} />
           <small>Sarlavha: ## Sarlavha. Ro‘yxat: - band. Qalin: **so‘z**. Misol: بَاب | bāb | eshik. Harflar kartochkasi: @ ب ت ث</small></label>
         <label className="field">Uyga vazifa<textarea value={l.homework} onChange={(e) => set({ homework: e.target.value })} /><small>Bo‘sh qoldirsangiz, darsda vazifa bo‘lmaydi.</small></label>
+        {newTask && <div className="card row"><span className="grow"><h3>Yangi vazifa xabari</h3><span className="muted small">{notifyTask ? "Saqlaganingizda bot o‘quvchilarga \"Yangi vazifa\" deb yozadi" : "Xabar yuborilmaydi"}</span></span>
+          <button className="switch" role="switch" aria-label="Yangi vazifa xabari" aria-checked={notifyTask} onClick={() => setNotifyTask(!notifyTask)} /></div>}
         <button className="btn soft" onClick={() => setAsking("delete")}><Icon name="trash" size={20} />Darsni o‘chirish</button>
       </>}
 
@@ -167,7 +173,7 @@ function Voice({ text, audio, onChange }: { text: string; audio: Record<string, 
   const upload = (file: File) => run(async () => {
     const form = new FormData();
     form.set("text", key);
-    form.set("file", file);
+    form.set("file", await cleanVoice(file));
     const r = await api<{ audio: string }>("admin/audio", { body: form });
     setTeacherAudio({ [key]: r.audio }); onChange({ ...audio, [key]: r.audio }); haptic.success(); toast("Ovoz saqlandi");
   });

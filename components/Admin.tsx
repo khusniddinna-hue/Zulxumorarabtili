@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic } from "@/lib/telegram";
-import type { Submission, Unit, User } from "@/lib/types";
+import type { Submission, Unit, User, VoiceLesson } from "@/lib/types";
+import AdminGroups, { type Group } from "./AdminGroups";
+import AdminPay from "./AdminPay";
 import { Icon } from "./icons";
-import { Avatar, dateText, Empty, Files, Header, Loading, Mixed, Segmented, Sheet, Star, useAction, useApp } from "./ui";
+import { Avatar, dateText, dayText, Empty, Files, Header, Loading, Mixed, Segmented, Sheet, Star, useAction, useApp } from "./ui";
 
-type AdminTab = "homework" | "lessons" | "students" | "bot";
-type Overview = { students: number; active: number; pending: number; completions: number };
+type AdminTab = "homework" | "lessons" | "students" | "groups" | "pay" | "bot";
+type Overview = { students: number; active: number; pending: number; payments: number; completions: number };
 let lastTab: AdminTab = "homework"; // darsni tahrirlab qaytganda o‘sha bo‘lim ochiladi
 
 export default function Admin({ initial }: { initial?: AdminTab }) {
@@ -21,10 +23,12 @@ export default function Admin({ initial }: { initial?: AdminTab }) {
         <div className="card"><b>{data?.active ?? "–"}</b><span className="muted small">Shu hafta kirgan</span></div>
       </div>
       <Segmented value={tab} onChange={(t) => { lastTab = t; setTab(t); }}
-        options={[["homework", data?.pending ? `Vazifa (${data.pending})` : "Vazifa"], ["lessons", "Darslar"], ["students", "O‘quvchi"], ["bot", "Bot"]]} />
+        options={[["homework", data?.pending ? `Vazifa (${data.pending})` : "Vazifa"], ["lessons", "Darslar"], ["students", "O‘quvchi"], ["groups", "Guruhlar"], ["pay", data?.payments ? `To‘lov (${data.payments})` : "To‘lov"], ["bot", "Bot"]]} />
       {tab === "homework" && <Review onChange={reload} />}
       {tab === "lessons" && <Lessons />}
       {tab === "students" && <Students />}
+      {tab === "groups" && <AdminGroups />}
+      {tab === "pay" && <AdminPay onChange={reload} />}
       {tab === "bot" && <Bot />}
     </>
   );
@@ -84,6 +88,9 @@ function Grade({ row: r, onDone }: { row: Row; onDone(): void }) {
 function Lessons() {
   const { home, refresh, push } = useApp();
   const { busy, run } = useAction();
+  const { data: groups } = useApi<Group[]>("admin/groups");
+  const { data: voices } = useApi<VoiceLesson[]>("admin/voices");
+  const spoken = voices?.flatMap((v) => v.items) ?? [];
   const [unit, setUnit] = useState<Partial<Unit> | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const [title, setTitle] = useState("");
@@ -108,11 +115,15 @@ function Lessons() {
 
   return (
     <>
+      {voices && <button className="card row" onClick={() => push({ name: "voice" })}>
+        <span className="tag bad"><Icon name="mic" size={20} /></span>
+        <span className="grow"><h3>Ovoz yozish</h3><span className="muted small num">{spoken.length} tadan {spoken.filter((i) => i.audio).length} tasi yozilgan</span></span>
+        <Icon name="next" size={20} /></button>}
       <div className="admin-units">
         {home.units.map((u, ui) => (
           <section className="col" style={{ gap: 8 }} key={u.id}>
             <div className="row" style={{ gap: 0 }}>
-              <button className="grow" onClick={() => setUnit(u)}><h2>{u.title}</h2><span className="muted small">{u.published ? "Tahrirlash" : "Yashirilgan, tahrirlash"}</span></button>
+              <button className="grow" onClick={() => setUnit(u)}><h2>{u.title}</h2><span className="muted small">{u.group && `Faqat "${u.group}". `}{u.published ? "Tahrirlash" : "Yashirilgan, tahrirlash"}</span></button>
               {arrows("units", home.units, ui)}
             </div>
             <div className="list">
@@ -136,6 +147,8 @@ function Lessons() {
       {unit && <Sheet onClose={() => setUnit(null)}><h2>{unit.id ? "Bo‘limni tahrirlash" : "Yangi bo‘lim"}</h2>
         <label className="field">Bo‘lim nomi<input value={unit.title} onChange={(e) => setUnit({ ...unit, title: e.target.value })} /></label>
         <label className="field">Arabcha nomi (ixtiyoriy)<input className="ar" dir="rtl" lang="ar" value={unit.arabic} onChange={(e) => setUnit({ ...unit, arabic: e.target.value })} placeholder="كَلِمَات" /></label>
+        {!!groups?.length && <label className="field">Kimga ko‘rinadi<select value={unit.group_id ?? ""} onChange={(e) => setUnit({ ...unit, group_id: Number(e.target.value) || null })}>
+          <option value="">Hamma o‘quvchilarga</option>{groups.map((g) => <option key={g.id} value={g.id}>Faqat {g.title}</option>)}</select></label>}
         {unit.id && <div className="row"><span className="grow">O‘quvchilarga ko‘rinsin</span><button className="switch" role="switch" aria-label="O‘quvchilarga ko‘rinsin" aria-checked={unit.published} onClick={() => setUnit({ ...unit, published: !unit.published })} /></div>}
         <button className="btn" disabled={busy || !unit.title?.trim()} onClick={saveUnit}>Saqlash</button>
         {unit.id && !home.units.find((u) => u.id === unit.id)?.lessons.length && <button className="btn soft" disabled={busy} onClick={removeUnit}>Bo‘limni o‘chirish</button>}</Sheet>}
@@ -143,7 +156,7 @@ function Lessons() {
   );
 }
 
-type Student = User & { completed: number; avg_score: number | null; last_seen: string };
+type Student = User & { completed: number; avg_score: number | null; last_seen: string; group: string | null };
 
 function Students() {
   const { home, toast } = useApp();
@@ -151,8 +164,14 @@ function Students() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const { data, error, reload } = useApi<Student[]>(`admin/students?q=${encodeURIComponent(query)}`);
+  const { data: groups } = useApi<Group[]>("admin/groups");
   const [open, setOpen] = useState<Student | null>(null);
   useEffect(() => { const t = setTimeout(() => setQuery(q.trim()), 350); return () => clearTimeout(t); }, [q]);
+  const access = (s: Student, body: { group_id: number | null } | { days: number }, message: string) => run(async () => {
+    await api(`admin/students/${s.id}/access`, { body });
+    haptic.success(); toast(message); setOpen(null); await reload();
+  });
+  const subscribed = (s: Student) => !!s.paid_until && new Date(s.paid_until) > new Date();
   const toggle = (s: Student) => run(async () => {
     const role = s.role === "admin" ? "student" : "admin";
     await api(`admin/students/${s.id}`, { method: "PATCH", body: { role } });
@@ -165,12 +184,19 @@ function Students() {
       {data && !data.length && <Empty glyph="؟" title="Hech kim topilmadi" text="Ismni boshqacha yozib ko‘ring." />}
       {!!data?.length && <div className="list cards">{data.map((s) => (
         <button className="item" key={s.id} onClick={() => setOpen(s)}><Avatar user={s} />
-          <span className="grow"><h3 className="clip">{s.first_name} {s.last_name}</h3><span className="muted small">{s.role === "admin" ? "O‘qituvchi" : `${s.completed} dars, ${s.xp} ball`}</span></span><Icon name="next" size={18} /></button>))}</div>}
+          <span className="grow"><h3 className="clip">{s.first_name} {s.last_name}</h3><span className="muted small">{s.role === "admin" ? "O‘qituvchi" : `${s.completed} dars, ${s.xp} ball${s.group ? `, ${s.group}` : ""}`}</span></span><Icon name="next" size={18} /></button>))}</div>}
       {open && <Sheet onClose={() => setOpen(null)}>
         <div className="row"><Avatar user={open} size={56} /><div className="grow"><h2 className="clip">{open.first_name} {open.last_name}</h2><p className="muted small">{open.username ? `@${open.username}` : "Username yo‘q"}</p></div></div>
         <div className="card col small num">
           {[["Jami ball", open.xp], ["Tugatilgan dars", open.completed], ["Ketma-ket kun", open.streak], ["Vazifa bahosi (o‘rtacha)", open.avg_score ?? "–"], ["Oxirgi kirgan", dateText(open.last_seen)]].map(([a, b]) => <div className="row" key={a}><span className="grow">{a}</span><b>{b}</b></div>)}
         </div>
+        {open.role !== "admin" && <>
+          {!!groups?.length && <label className="field">Guruhi<select value={open.group_id ?? ""} disabled={busy} onChange={(e) => access(open, { group_id: Number(e.target.value) || null }, "Guruh o‘zgardi")}>
+            <option value="">Guruhsiz</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
+          <h3>Obuna: {subscribed(open) ? `${dayText(open.paid_until!)} gacha` : "yo‘q"}</h3>
+          <div className="wrap">{[7, 30, 90].map((d) => <button key={d} className="btn s soft" disabled={busy} onClick={() => access(open, { days: d }, `${d} kun qo‘shildi`)}>+{d} kun</button>)}
+            {subscribed(open) && <button className="btn s plain" disabled={busy} onClick={() => access(open, { days: 0 }, "Obuna to‘xtatildi")}>To‘xtatish</button>}</div>
+        </>}
         {open.id !== home.user.id && <button className="btn plain" disabled={busy} onClick={() => toggle(open)}>{open.role === "admin" ? "O‘qituvchi huquqini olish" : "O‘qituvchi qilish"}</button>}
         {open.role !== "admin" && <p className="muted small">O‘qituvchi barcha darslarni tahrirlay oladi va vazifalarni tekshiradi.</p>}
       </Sheet>}
@@ -188,8 +214,15 @@ function Bot() {
     <section className="card col">
       <div className="row"><h2 className="grow">@{data.username}</h2>{data.connected ? <span className="tag jade">Ulangan</span> : <span className="tag">Ulanmagan</span>}</div>
       <p className="muted">{data.other ? "Bu bot boshqa dasturga ulangan, shuning uchun unga tegmaymiz."
-        : data.connected ? "Bot /start yozganlarga salomlashib, ilova tugmasini yuboradi. Yangi vazifa kelsa sizga, yangi dars chiqsa va vazifa tekshirilsa o‘quvchilarga xabar boradi."
+        : data.connected ? "Bot /start yozganlarga salomlashib, ilova tugmasini yuboradi."
         : "Ulasangiz, bot /start yozganlarga salomlashib, ilova tugmasini yuboradi va chat pastida \"Darslar\" tugmasi chiqadi."}</p>
+      {!data.other && <><h3>Bot o‘zi yuboradigan xabarlar</h3>
+        <ul className="muted" style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
+          <li>Sizga: o‘quvchi vazifa topshirsa yoki to‘lov cheki yuborsa</li>
+          <li>O‘quvchilarga: yangi dars chiqsa yoki darsga yangi vazifa qo‘shilsa (saqlashdan oldin o‘chirib qo‘yish mumkin)</li>
+          <li>O‘quvchiga: vazifasi yoki cheki tekshirilsa</li>
+          <li>O‘quvchiga: takrorlanadigan so‘zi bo‘lsa va o‘sha kuni hali shug‘ullanmagan bo‘lsa, kechki 18:00 dan 19:00 gacha</li>
+        </ul></>}
       {!data.other && !data.connected && <><button className="btn" disabled={busy} onClick={connect}>Botni ulash</button>
         <p className="muted small">Bot hozir boshqa dasturda ishlayotgan bo‘lsa, u to‘xtab qoladi.</p></>}
     </section>

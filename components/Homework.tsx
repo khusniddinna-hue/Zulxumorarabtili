@@ -8,7 +8,7 @@ import Recorder from "./Recorder";
 import { Files, homeworkTag, Mixed, useAction, useApp } from "./ui";
 
 /** Telefon rasmlari 5-10 MB bo‘ladi: yuborishdan oldin kichraytiriladi. */
-async function shrink(file: File): Promise<File> {
+export async function shrink(file: File): Promise<File> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
