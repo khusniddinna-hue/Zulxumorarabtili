@@ -5,26 +5,149 @@ import machine from "./voice.json";
 const MACHINE = machine as Record<string, string>; // matn -> public/voice dagi tayyor (sun’iy) ovoz fayli
 let teacher: Record<string, string> = {};
 let player: HTMLAudioElement | null = null;
+let ctx: AudioContext | null = null;
+let source: AudioBufferSourceNode | null = null;
+let run = 0; // har bir yangi ovoz avvalgisini to‘xtatadi
 
 /** Server bergan o‘qituvchi ovozlari havolalarini eslab qoladi (havolalar muddatli, har safar yangilanadi). */
 export const setTeacherAudio = (audio: Record<string, string>) => { teacher = { ...teacher, ...audio }; };
 export const dropTeacherAudio = (text: string) => { delete teacher[soundKey(text)]; };
 export const hasMachineVoice = (text: string) => soundKey(text) in MACHINE;
+export const hasTeacherVoice = (text: string) => soundKey(text) in teacher;
+export const canSpeak = (text: string) => hasTeacherVoice(text) || hasMachineVoice(text);
 
-const play = (src: string) => {
-  player?.pause();
-  player = new Audio(src);
-  return player.play();
+const sources = (text: string) => {
+  const key = soundKey(text);
+  return [teacher[key], MACHINE[key] && `/voice/${MACHINE[key]}.mp3`].filter((s): s is string => !!s);
 };
+
+/** Yangrayotgan ovozni to‘xtatadi. */
+export function hush() {
+  player?.pause();
+  try { source?.stop(); } catch { /* hali boshlanmagan */ }
+  source = null;
+  return ++run;
+}
+
+/** Ovoz tugagach (yoki to‘xtatilgach) true, ochilmasa false. */
+const playFile = (src: string) => new Promise<boolean>((done) => {
+  const audio = new Audio(src);
+  player = audio;
+  audio.onended = audio.onpause = () => done(true);
+  audio.onerror = () => done(false);
+  audio.play().catch((e) => done((e as Error).name === "AbortError"));
+});
+
+async function playText(id: number, text: string) {
+  for (const src of sources(text)) {
+    if (await playFile(src)) return true;
+    if (id !== run) return true;
+  }
+  return false;
+}
 
 /** Tartib: o‘qituvchi ovozi, keyin tayyor ovoz. Ikkalasi ham bo‘lmasa false.
  *  Telefonning o‘z ovozi ataylab ishlatilmaydi: harakat va tajvidni buzib o‘qishi mumkin. */
-export async function speak(text: string): Promise<boolean> {
-  const key = soundKey(text);
-  player?.pause();
-  for (const src of [teacher[key], MACHINE[key] && `/voice/${MACHINE[key]}.mp3`]) {
-    if (!src) continue;
-    try { await play(src); return true; } catch (e) { if ((e as Error).name === "AbortError") return true; }
+export const speak = (text: string) => playText(hush(), text);
+/** Tanlangan yoki hozir yozilgan faylni eshittiradi. */
+export const playUrl = (url: string) => { hush(); return playFile(url); };
+
+export async function decodeAudio(bytes: ArrayBuffer) {
+  ctx ??= new AudioContext();
+  return ctx.decodeAudioData(bytes);
+}
+
+async function playRecorded(id: number, buffer: AudioBuffer) {
+  ctx ??= new AudioContext();
+  await ctx.resume();
+  if (id !== run) return;
+  // O‘quvchi yozuvi ko‘pincha past chiqadi, shuning uchun balandligi tenglashtiriladi.
+  const peak = buffer.getChannelData(0).reduce((a, b) => Math.max(a, Math.abs(b)), 0);
+  const gain = ctx.createGain();
+  gain.gain.value = Math.min(8, 0.9 / (peak || 1));
+  source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(gain).connect(ctx.destination);
+  source.start();
+}
+export const playBuffer = (buffer: AudioBuffer) => playRecorded(hush(), buffer);
+
+/** Avval namuna, ketidan o‘quvchining o‘zi. */
+export async function playBoth(text: string, buffer: AudioBuffer) {
+  const id = hush();
+  if ((await playText(id, text)) && id === run) await playRecorded(id, buffer);
+}
+
+/** Solishtirish uchun namuna tovushi. */
+export async function referenceBuffer(text: string) {
+  for (const src of sources(text)) {
+    try {
+      const res = await fetch(src);
+      if (res.ok) return await decodeAudio(await res.arrayBuffer());
+    } catch { /* telefon bu formatni o‘qiy olmadi */ }
   }
-  return false;
+  return null;
+}
+
+/** Yozuv boshi va oxiridagi sukunatni topadi (soniyada). */
+function bounds(buffer: AudioBuffer) {
+  const data = buffer.getChannelData(0);
+  let a = 0, b = data.length - 1;
+  while (a < b && Math.abs(data[a]) < 0.015) a++;
+  while (b > a && Math.abs(data[b]) < 0.015) b--;
+  return [a / buffer.sampleRate, b / buffer.sampleRate];
+}
+
+export type Loudness = { levels: number[]; seconds: number };
+const STEP = 0.02;
+
+/** So‘z aytilgan qismining balandlik shakli: cho‘ziq unli uzun, qisqa unli kalta tepalik bo‘ladi. Ovoz eshitilmasa null. */
+export function loudness(buffer: AudioBuffer): Loudness | null {
+  const data = buffer.getChannelData(0), size = Math.floor(STEP * buffer.sampleRate);
+  const levels: number[] = [];
+  for (let at = 0; at + size <= data.length; at += size) {
+    let sum = 0;
+    for (let i = at; i < at + size; i++) sum += data[i] * data[i];
+    levels.push(Math.sqrt(sum / size));
+  }
+  const peak = Math.max(0, ...levels);
+  if (peak < 0.004) return null;
+  // Chegara xonadagi shovqinga qarab tanlanadi: so‘z oxiridagi past tovushlar (t, f, k) ham uzunlikka kirsin.
+  const noise = [...levels].sort((a, b) => a - b)[Math.floor(levels.length / 10)];
+  const limit = Math.min(peak * 0.15, Math.max(peak * 0.03, noise * 3));
+  const loud = (v: number) => v > limit;
+  const from = levels.findIndex(loud), to = levels.findLastIndex(loud) + 1;
+  if (to - from < 4) return null;
+  const part = levels.slice(from, to).map((v) => v / peak);
+  return { levels: part.map((v, i) => ((part[i - 1] ?? v) + v + (part[i + 1] ?? v)) / 3), seconds: part.length * STEP };
+}
+
+const RATE = 24000;
+
+/** Yozuvni WAV qiladi (Android’da yozilgani iPhone’da ham eshitiladi), chetidagi sukunatni kesadi, ovoz balandligini tenglashtiradi. */
+export async function cleanVoice(file: File): Promise<File> {
+  let buffer: AudioBuffer;
+  try {
+    ctx ??= new AudioContext();
+    buffer = await ctx.decodeAudioData(await file.arrayBuffer());
+  } catch { return file; }
+  if (buffer.duration > 30) return file;
+  const [a, b] = bounds(buffer);
+  if (b - a < 0.05) throw new Error("Ovoz eshitilmadi. Mikrofonga yaqinroq gapirib, qayta yozing.");
+  const from = Math.max(0, a - 0.08), length = Math.min(buffer.duration, b + 0.2) - from;
+  const off = new OfflineAudioContext(1, Math.ceil(length * RATE), RATE);
+  const src = off.createBufferSource();
+  src.buffer = buffer;
+  src.connect(off.destination);
+  src.start(0, from, length);
+  const data = (await off.startRendering()).getChannelData(0);
+  const gain = Math.min(6, 0.9 / data.reduce((m, v) => Math.max(m, Math.abs(v)), 0.01));
+  const view = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const ascii = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  ascii(0, "RIFF"); view.setUint32(4, 36 + data.length * 2, true); ascii(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, RATE, true); view.setUint32(28, RATE * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  ascii(36, "data"); view.setUint32(40, data.length * 2, true);
+  data.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v * gain)) * 32767, true));
+  return new File([view], "ovoz.wav", { type: "audio/wav" });
 }

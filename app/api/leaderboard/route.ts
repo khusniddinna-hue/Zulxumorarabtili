@@ -1,12 +1,16 @@
 import { db } from "@/lib/db";
-import { userRoute } from "@/lib/route";
+import { intParam, userRoute } from "@/lib/route";
 
 export const GET = userRoute(async ({ req, user }) => {
   const sql = db();
-  const all = new URL(req.url).searchParams.get("period") === "all";
+  const params = new URL(req.url).searchParams;
+  // O‘quvchi faqat o‘z guruhini, o‘qituvchi istalgan guruhni ko‘radi.
+  const group = params.has("group") ? (user.role === "admin" ? intParam(params.get("group")) : user.group_id) : null;
+  const members = group ? sql`and u.group_id = ${group}` : sql``;
+  const all = params.get("period") === "all";
   const scores = all
-    ? sql`select id, xp from users where role = 'student' and xp > 0`
-    : sql`select u.id, sum(x.amount)::int as xp from xp_log x join users u on u.id = x.user_id and u.role = 'student'
+    ? sql`select u.id, u.xp from users u where u.role = 'student' and u.xp > 0 ${members}`
+    : sql`select u.id, sum(x.amount)::int as xp from xp_log x join users u on u.id = x.user_id and u.role = 'student' ${members}
           where x.created_at >= date_trunc('week', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent' group by u.id`;
   const rows = await sql`
     with ranked as (select id, xp, rank() over (order by xp desc)::int as place from (${scores}) s)

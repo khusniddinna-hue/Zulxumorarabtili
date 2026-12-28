@@ -1,14 +1,18 @@
 export type User = {
   id: string; first_name: string; last_name: string; username: string | null; photo_url: string | null;
-  role: "student" | "admin"; xp: number; streak: number; best_streak: number; last_active: string | null;
+  role: "student" | "admin"; xp: number; streak: number; best_streak: number; last_active: string | null; notify: boolean;
+  group_id: number | null; paid_until: string | null;
 };
 export type LessonCard = {
   id: number; unit_id: number; title: string; arabic: string; summary: string; published: boolean;
   has_video: boolean; has_homework: boolean; words: number; questions: number;
-  viewed: boolean; completed: boolean; quiz_best: number | null; homework_status: SubmissionStatus | null;
+  viewed: boolean; completed: boolean; quiz_best: number | null; homework_status: SubmissionStatus | null; locked: boolean;
 };
-export type Unit = { id: number; title: string; arabic: string; published: boolean; lessons: LessonCard[] };
-export type Home = { user: User; units: Unit[]; due: number; today_xp: number; week: number[] };
+export type Unit = { id: number; title: string; arabic: string; published: boolean; group_id: number | null; group: string | null; lessons: LessonCard[] };
+export type Home = { user: User; units: Unit[]; due: number; today_xp: number; week: number[]; group: string | null; paid: boolean };
+export type Plan = { id: number; title: string; days: number; price: number };
+export type PayMethod = "card" | "click" | "payme" | "manual";
+export type PayStatus = "pending" | "paid" | "rejected" | "cancelled";
 export type Word = {
   id: number; arabic: string; translit: string; translation: string;
   example: string; example_translit: string; example_translation: string; box?: number;
@@ -26,3 +30,10 @@ export type Lesson = {
   viewed: boolean; completed: boolean; quiz_best: number | null;
 };
 export type Reward = { xp: number; streak: number };
+export const PRACTICE_KINDS = ["sound", "listen", "speak", "write"] as const;
+export type PracticeKind = (typeof PRACTICE_KINDS)[number];
+/** swap: o‘xshash tovush mashqida harfi almashtirilgan variantlar tuzish mumkin (Qur’on so‘zlarida mumkin emas). */
+export type PracticeWord = Pick<Word, "id" | "arabic" | "translit" | "translation"> & { swap: boolean };
+export type PracticeData = { words: PracticeWord[]; pool: PracticeWord[]; letters: string[]; audio: Record<string, string> };
+export type VoiceItem = { text: string; translit: string; translation: string; kind: "letter" | "word" | "phrase" | "sound"; audio: string | null };
+export type VoiceLesson = { id: number; title: string; arabic: string; items: VoiceItem[] };

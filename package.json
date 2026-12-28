@@ -13,6 +13,7 @@
     "@fontsource-variable/onest": "^6.0.1",
     "@fontsource/amiri": "^6.0.0",
     "@fontsource/scheherazade-new": "^6.0.0",
+    "@resvg/resvg-js": "^2.6.2",
     "next": "16.5.3",
     "postgres": "^4.4.0",
     "react": "19.3.1",

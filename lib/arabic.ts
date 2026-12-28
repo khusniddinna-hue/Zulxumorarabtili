@@ -34,17 +34,23 @@ export const phraseLine = (line: string) => {
   return cells.length === 3 ? { arabic: cells[0], translit: cells[1], translation: cells[2] } : null;
 };
 
-export type Voiced = { text: string; translit: string; kind: "letter" | "word" | "phrase" };
+export type Voiced = { text: string; translit: string; translation: string; kind: "letter" | "word" | "phrase" };
 
 /** Darsdagi ovoz qo‘yish mumkin bo‘lgan barcha arabcha matnlar, takrorsiz. */
-export function lessonTexts(l: { body: string; words: { arabic: string; translit: string; example: string; example_translit: string }[] }): Voiced[] {
+export function lessonTexts(l: { body: string; words: { arabic: string; translit: string; translation: string; example: string; example_translit: string; example_translation: string }[] }): Voiced[] {
   const all: Voiced[] = [];
-  const add = (text: string, translit: string, kind: Voiced["kind"]) => { if (isArabic(text)) all.push({ text: soundKey(text), translit, kind }); };
+  const add = (text: string, translit: string, translation: string, kind: Voiced["kind"]) => { if (isArabic(text)) all.push({ text: soundKey(text), translit, translation, kind }); };
   for (const line of l.body.split("\n").map((s) => s.trim())) {
-    for (const x of letterLine(line) ?? []) add(x.name, x.translit, "letter");
+    for (const x of letterLine(line) ?? []) add(x.name, x.translit, `${x.char} harfining nomi`, "letter");
     const p = phraseLine(line);
-    if (p) add(p.arabic, p.translit, "phrase");
+    if (p) add(p.arabic, p.translit, p.translation, "phrase");
   }
-  for (const w of l.words) { add(w.arabic, w.translit, "word"); add(w.example, w.example_translit, "phrase"); }
+  for (const w of l.words) { add(w.arabic, w.translit, w.translation, "word"); add(w.example, w.example_translit, w.example_translation, "phrase"); }
   return all.filter((a, i) => all.findIndex((b) => b.text === a.text) === i);
 }
+
+/** O‘zbek qulog‘iga o‘xshash eshitiladigan harflar. */
+export const SIMILAR = ["تط", "سصث", "دض", "ذزظ", "هحخ", "كق", "أع"].map((g) => [...g]);
+/** Harfning fathali bo‘g‘ini: طَ. O‘qituvchi shularni yozsa, "O‘xshash tovushlar" mashqi eng aniq ishlaydi. */
+export const syllable = (letter: string) => letter + "\u064e";
+export const syllableTranslit = (letter: string) => (letter === "أ" ? "a" : `${LETTERS.get(letter)!.sound}a`);

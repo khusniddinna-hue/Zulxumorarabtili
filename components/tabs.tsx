@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
-import { useApi } from "@/lib/client";
+import { api, useApi } from "@/lib/client";
+import { supports, tg } from "@/lib/telegram";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
+import { Certificates, Invite, Subscription } from "./Extras";
 import { Icon, Lattice } from "./icons";
-import { Ar, Avatar, Empty, FullscreenButton, homeworkTag, Loading, Mixed, Segmented, Star, useApp } from "./ui";
+import { PracticeTiles } from "./Practice";
+import { Ar, Avatar, dayText, Empty, FullscreenButton, homeworkTag, Loading, Mixed, Segmented, Star, useAction, useApp } from "./ui";
 
 const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 
@@ -12,6 +15,7 @@ export function HomeTab() {
   const lessons = home.units.flatMap((u) => u.lessons);
   const current = lessons.find((l) => !l.completed && l.published);
   const today = (new Date(Date.now() + 5 * 3600e3).getUTCDay() + 6) % 7;
+  const left = home.paid && home.user.role !== "admin" && home.user.paid_until ? (new Date(home.user.paid_until).getTime() - Date.now()) / 864e5 : Infinity;
   return (
     <>
       <div className="hero">
@@ -32,7 +36,7 @@ export function HomeTab() {
               <Star size={72}>{current.arabic || "ض"}</Star>
               <div className="grow"><h2>{current.title}</h2><p className="muted small">{current.summary}</p></div>
             </div>
-            <button className="btn" onClick={() => push({ name: "lesson", id: current.id })}>{current.viewed ? "Davom etish" : "Darsni boshlash"}</button>
+            <button className="btn" onClick={() => push({ name: "lesson", id: current.id })}>{current.locked ? "Obuna bilan ochish" : current.viewed ? "Davom etish" : "Darsni boshlash"}</button>
           </section>
         ) : (
           <section className="card row next">
@@ -40,6 +44,14 @@ export function HomeTab() {
             <div className="grow"><h2>{lessons.length ? "Barcha darslar tugadi" : "Darslar tayyorlanmoqda"}</h2>
               <p className="muted small">{lessons.length ? "Yangi dars chiqquncha so‘zlarni takrorlab turing." : "Tez orada birinchi dars shu yerda paydo bo‘ladi."}</p></div>
           </section>
+        )}
+
+        {left <= 3 && (
+          <button className="card row" onClick={() => push({ name: "pay" })}>
+            <span className="tag gold"><Icon name="lock" size={20} /></span>
+            <span className="grow"><h3>{left > 0 ? "Obunangiz tugayapti" : "Obunangiz tugadi"}</h3><span className="muted small">{dayText(home.user.paid_until!)}{left > 0 ? " gacha. Uzaytirib qo‘ying" : " da. Davom etish uchun uzaytiring"}</span></span>
+            <Icon name="next" size={20} />
+          </button>
         )}
 
         <section className="card week" aria-label="Shu haftadagi ballar">
@@ -61,6 +73,7 @@ export function HomeTab() {
         {home.units.map((u) => (
           <section className="col" key={u.id} style={{ gap: 10 }}>
             <div className="unit-head"><h2>{u.title}</h2>{u.arabic && <Ar size={22}>{u.arabic}</Ar>}<span className="grow" />
+              {u.group && <span className="tag gold">{u.group}</span>}
               <span className="muted small num">{u.lessons.filter((l) => l.completed).length}/{u.lessons.length}</span></div>
             <div className="list cards">{u.lessons.map((l) => <LessonRow key={l.id} lesson={l} onClick={() => push({ name: "lesson", id: l.id })} />)}</div>
           </section>
@@ -79,11 +92,11 @@ function LessonRow({ lesson: l, onClick }: { lesson: LessonCard; onClick(): void
       <span className="grow">
         <h3>{l.title}</h3>
         <span className="muted small">
-          {!l.published ? "Qoralama, faqat sizga ko‘rinadi" : l.completed ? (l.quiz_best === null ? "Tugatildi" : `Tugatildi, test ${l.quiz_best}%`)
+          {l.locked ? "Obuna bilan ochiladi" : !l.published ? "Qoralama, faqat sizga ko‘rinadi" : l.completed ? (l.quiz_best === null ? "Tugatildi" : `Tugatildi, test ${l.quiz_best}%`)
             : l.viewed && l.questions ? "Testni yechish qoldi" : [l.words && `${l.words} ta so‘z`, l.questions && `${l.questions} ta savol`].filter(Boolean).join(", ")}
         </span>
       </span>
-      <Icon name="next" size={18} />
+      <Icon name={l.locked ? "lock" : "next"} size={18} />
     </button>
   );
 }
@@ -100,13 +113,15 @@ export function WordsTab() {
             <p className="muted small">{home.due ? "Bilgan so‘zlaringiz kamroq, qiynalganlaringiz ko‘proq so‘raladi." : "Yangi dars o‘tsangiz, uning so‘zlari shu yerga qo‘shiladi."}</p></div></div>
         {home.due > 0 && <button className="btn" onClick={() => push({ name: "deck" })}>Takrorlashni boshlash</button>}
       </section>
+      <h2 style={{ padding: "8px 4px 0" }}>Mashqlar</h2>
+      <PracticeTiles />
       <h2 style={{ padding: "8px 4px 0" }}>Darslar bo‘yicha</h2>
       <div className="list cards">
         {lessons.map((l) => (
           <button key={l.id} className="item" onClick={() => push({ name: "deck", lesson: l.id })}>
             <Star>{l.arabic || "ض"}</Star>
             <span className="grow"><h3>{l.title}</h3><span className="muted small">{l.words} ta so‘z</span></span>
-            <Icon name="next" size={18} />
+            <Icon name={l.locked ? "lock" : "next"} size={18} />
           </button>
         ))}
       </div>
@@ -146,18 +161,20 @@ export function HomeworkTab() {
   );
 }
 
-type RankRow = { place: number; xp: number; first_name: string; last_name: string; photo_url: string | null; me: boolean };
+export type RankRow = { place: number; xp: number; first_name: string; last_name: string; photo_url: string | null; me: boolean };
 
 export function RankTab() {
   const { home } = useApp();
   const [period, setPeriod] = useState<"week" | "all">("week");
-  const { data, error, reload } = useApi<RankRow[]>(`leaderboard?period=${period}`);
+  const [scope, setScope] = useState<"group" | "all">(home.group && home.user.role !== "admin" ? "group" : "all");
+  const { data, error, reload } = useApi<RankRow[]>(`leaderboard?period=${period}${scope === "group" ? "&group" : ""}`);
   const name = (r: RankRow) => `${r.first_name} ${r.last_name}`.trim();
   const podium = data && data.length >= 3 ? [data[1], data[0], data[2]] : [];
   return (
     <>
       <h1>Reyting</h1>
       <Segmented value={period} options={[["week", "Shu hafta"], ["all", "Umumiy"]]} onChange={setPeriod} />
+      {home.group && home.user.role !== "admin" && <Segmented value={scope} options={[["group", home.group], ["all", "Hamma o‘quvchilar"]]} onChange={setScope} />}
       {!data && <Loading error={error} retry={reload} />}
       {data && !data.length && <Empty glyph="١" title="Birinchi o‘rin bo‘sh" text={period === "week" ? "Bu hafta hali hech kim ball to‘plamadi. Dars, test va so‘zlar uchun ball beriladi." : "Hali hech kim ball to‘plamadi."} />}
       {podium.length > 0 && (
@@ -187,14 +204,24 @@ export function RankTab() {
 }
 
 export function ProfileTab() {
-  const { home: { user, units }, push } = useApp();
+  const { home: { user, units, group }, push, refresh } = useApp();
+  const { busy, run } = useAction();
+  const toggle = () => run(async () => {
+    const notify = !user.notify;
+    // Bot orqali emas, havola orqali kirganlarga bot yoza olishi uchun Telegram ruxsati kerak
+    if (notify && supports("6.9")) await new Promise<void>((done) => tg()!.requestWriteAccess(() => done()));
+    await api("me", { method: "PATCH", body: { notify } });
+    await refresh();
+  });
   const lessons = units.flatMap((u) => u.lessons).filter((l) => l.published);
   const done = lessons.filter((l) => l.completed);
   return (
     <>
       <div className="row"><Avatar user={user} size={68} />
         <div className="grow"><h1 className="clip">{`${user.first_name} ${user.last_name}`.trim()}</h1>
+          {group && user.role !== "admin" && <span className="tag gold">{group}</span>}
           <p className="muted">{user.role === "admin" ? "O‘qituvchi" : user.username ? `@${user.username}` : "O‘quvchi"}</p></div></div>
+      <Subscription />
       <div className="stats num">
         <div className="card"><b>{user.xp}</b><span className="muted small">Jami ball</span></div>
         <div className="card"><b>{done.length}/{lessons.length}</b><span className="muted small">Tugatilgan dars</span></div>
@@ -209,10 +236,14 @@ export function ProfileTab() {
         </section>
         <section className="card col small">
           <h2>Ball qanday to‘planadi?</h2>
-          {[["Darsni ko‘rish", "10"], ["Testdagi har bir to‘g‘ri javob", "2"], ["So‘zni takrorlash", "1"], ["Vazifa topshirish", "5"], ["Vazifa bahosi (10 gacha)", "2 barobar"]].map(([a, b]) =>
+          {[["Darsni ko‘rish", "10"], ["Testdagi har bir to‘g‘ri javob", "2"], ["So‘zni takrorlash", "1"], ["Mashqni tugatish (har turi kuniga bir marta)", "5"], ["Vazifa topshirish", "5"], ["Vazifa bahosi (10 gacha)", "2 barobar"], ["Taklif qilgan do‘stingiz birinchi darsini tugatsa", "50"]].map(([a, b]) =>
             <div className="row" key={a}><span className="grow">{a}</span><b className="num">{b}</b></div>)}
         </section>
       </div>
+      <section className="card row"><span className="grow"><h3>Bot xabarlari</h3>
+        <span className="muted small">{user.role === "admin" ? "O‘quvchi vazifa topshirganda xabar keladi" : "Yangi dars, yangi vazifa va so‘z takrorlash eslatmasi"}</span></span>
+        <button className="switch" role="switch" aria-label="Bot xabarlari" aria-checked={user.notify} disabled={busy} onClick={toggle} /></section>
+      <div className="duo"><Certificates /><Invite /></div>
       {user.role === "admin" && <button className="btn phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
     </>
   );

@@ -23,6 +23,8 @@ Vercel'dagi muhit o'zgaruvchilari (faqat Production):
 | --- | --- |
 | `DATABASE_URL` | `postgresql://app.zujzqgrizfmnqvyrgteg:PAROL@aws-1-eu-west-1.pooler.supabase.com:6543/postgres` |
 | `TELEGRAM_BOT_TOKEN` | @BotFather |
+| `CLICK_*`, `PAYME_*` | Ixtiyoriy, shartnomadan keyin egasi kiritadi (`.env.example`) |
+| `CRON_SECRET` | Ixtiyoriy: bo'lmasa, kunlik eslatma faqat 18:00–21:00 orasida ishlaydi |
 
 Supabase loyihasi: `zujzqgrizfmnqvyrgteg` (`eu-west-1`). `db/supabase.sql` unga qo'llangan. Ilova `app` degan alohida baza foydalanuvchisi bilan ulanadi (jadvallar egasi ham u), `postgres` paroli hech qayerda ishlatilmaydi. `app` parolini almashtirish: `alter role app password '...'`, so'ng Vercel'da `DATABASE_URL` ni yangilab, qayta deploy qilish. Fayl ombori kaliti bot tokenidan hosil qilinadi (`filesKey`), xeshini build bazaga yozadi. O'qituvchilar `teachers` jadvalida (username, kichik harflarda); sinov uchun `ADMIN_USERNAMES` ham ishlaydi.
 
@@ -33,6 +35,12 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 - `app/api/**`: server so'rovlari. `lib/route.ts` dagi `userRoute` / `adminRoute` Telegram imzosini tekshiradi; har bir yangi yo'l shulardan foydalansin.
 - `components/`: ekranlar. `App.tsx` navigatsiya, `tabs.tsx` pastki menyu, `Admin.tsx` va `Editor.tsx` o'qituvchi qismi.
 - Kompyuter ko'rinishi: 960px dan keng oynada (`app/globals.css` oxiridagi `@media`). `.desk` faqat kompyuterda, `.phone` faqat telefonda. Har bir yangi ekranni ikkala ko'rinishda tekshiring.
+- Mashqlar: `Practice.tsx` (to'rt turi, tinglash savollari), `Speaking.tsx` (talaffuz: yozuv telefondan chiqmaydi), `Writing.tsx` (barmoq bilan yozish). Savollarni `lib/drills.ts` tuzadi, yozilgan shaklni `lib/trace.ts` tekshiradi: chegaralarini o'zgartirsangiz, 28 harfning hammasi o'ziga mos kelishini va nuqtasi boshqa harf rad etilishini qayta sinang.
+- Darsga ruxsat faqat `lib/access.ts` da hal qilinadi va `assertLesson` (`lib/lessons.ts`) orqali tekshiriladi: guruh bo'limi (`units.group_id`) va pullik rejim. Dars yoki so'z beradigan har bir yangi yo'l shundan foydalansin.
+- Pullik rejim: `settings.paid`, standart holatda o'chiq. Uni egasi Boshqaruv, To'lov, Sozlash bo'limida yoqadi, **kod yoki SQL bilan yoqmang**. Obuna muddati `users.paid_until`, uni faqat `lib/payments.ts` dagi `settle` / `refund` va o'qituvchining "To'xtatish" tugmasi o'zgartiradi. Vercel'ning bepul tarifi notijorat uchun: pul yig'ishdan oldin Pro kerak.
+- `/api/click` va `/api/payme` ga to'lov tizimlarining o'zi murojaat qiladi (`userRoute` emas, o'z imzosi bor). Ular haqiqiy tizimda hali sinalmagan: shartnomadan keyin avval sinov muhitida tekshiring.
+- Sertifikat: `lib/certificate.ts` SVG chizadi, `@resvg/resvg-js` PNG qiladi (`next/og` arabcha harflarni ulamaydi). Shriftlari `assets/fonts` da.
+- Taklif havolasi: `t.me/BOT?start=KOD`, bot uni ilovaga `?invite=KOD` qilib uzatadi (`r` do'st, `g` guruh).
 - `lib/brand.ts`: ilova nomi. `db/schema.sql`: jadvallar (takror ishga tushirish xavfsiz). `db/content.mjs`: boshlang'ich darslar, faqat bo'sh bazaga yoziladi.
 - Ball: `xp_log` da `(user_id, ref)` yagona, bir ish uchun ball ikki marta berilmaydi.
 
@@ -44,11 +52,18 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 
 ## Ovoz
 
-Tartib (`lib/speech.ts`): o'qituvchi yozgan ovoz (`audios` jadvali, kalit matnning o'zi), keyin `public/voice` dagi sun'iy ovoz. Ikkalasi bo'lmasa, ilova ovoz yo'qligini aytadi. **Qur'on oyatlariga sun'iy ovoz qo'ymang**: ularni faqat o'qituvchi yozadi. Sun'iy ovoz faqat alifbo bo'limi uchun `scripts/voice.py` bilan yaratilgan (Supertonic 3 modeli).
+Tartib (`lib/speech.ts`): o'qituvchi yozgan ovoz (`audios` jadvali, kalit matnning o'zi), keyin `public/voice` dagi sun'iy ovoz. O'qituvchi hammasini ketma-ket `Voice.tsx` sahifasida yozadi (Boshqaruv, Darslar, Ovoz yozish), yozuv yuklashdan oldin WAV qilinadi (`cleanVoice`), shunda Android'da yozilgani iPhone'da ham eshitiladi. Ikkalasi bo'lmasa, ilova ovoz yo'qligini aytadi. **Qur'on oyatlariga sun'iy ovoz qo'ymang**: ularni faqat o'qituvchi yozadi. Sun'iy ovoz faqat alifbo bo'limi uchun `scripts/voice.py` bilan yaratilgan (Supertonic 3 modeli).
 
 ## Bot xabarlari
 
-`lib/bot.ts`. Vazifa kelsa barcha o'qituvchilarga, dars birinchi marta e'lon qilinsa o'quvchilarga (`lessons.announced`, bir marta), vazifa tekshirilsa o'sha o'quvchiga.
+`lib/bot.ts`: `notify` bitta odamga, `broadcast` ko'pchilikka (`bot_log` bir xabarni bir odamga ikki marta yubormaydi). Tugma manzili `/?open=...`, uni `App.tsx` dagi `startRoute` ochadi: `lesson-ID`, `homework-ID`, `homework` (tekshirish), `review`, `pay`, `payments`.
+
+- O'qituvchilarga: vazifa yoki to'lov cheki kelsa.
+- O'quvchilarga: dars birinchi marta e'lon qilinsa (`lessons.announced`) va chiqqan darsning vazifasi o'zgarsa. Kimga borishini `audience` (`lib/access.ts`) hal qiladi.
+- O'quvchiga: vazifasi yoki cheki tekshirilsa, taklif qilgan do'sti birinchi darsini tugatsa.
+- Kunlik eslatma: `app/api/cron/daily`, vaqti `vercel.json` da (UTC). Hobby tarifida Vercel uni belgilangan soatning istalgan daqiqasida chaqiradi. Vercel "Cron Jobs" o'rniga "Schedules" ni tavsiya qiladi, u 2026-yil dekabrda hali beta edi.
+
+Har kim xabarlarni Profilda o'chira oladi (`users.notify`), botni bloklagan bo'lsa `users.bot_blocked` belgilanadi.
 
 ## Kompyuterda ishga tushirish
 
