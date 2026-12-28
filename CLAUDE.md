@@ -15,6 +15,8 @@ Vercel loyihasi shu GitHub repozitoriysiga ulanadi. `main` ga tushgan har bir co
 2. `main` ga qo'shing. Vercel `vercel-build` ni ishga tushiradi: jadvallar va bo'sh bazaga boshlang'ich darslar o'zi yoziladi, bot ham o'zi ulanadi (`scripts/connect-bot.mjs`).
 3. Manzil ochilishini va `/api/home` kirishsiz 401 qaytarishini tekshiring.
 
+Manzil: https://zulxumorarabtili.vercel.app (Vercel loyihasi `zulxumorarabtili`, jamoa `khusniddinna-hue`). Vercel loyihasi yangidan ochilsa, birinchi deployda Telegram yangi manzilni hali topa olmaydi va bot ulanmaydi: bir necha daqiqadan keyin qayta deploy qiling.
+
 Vercel'dagi muhit o'zgaruvchilari (faqat Production):
 
 | Nomi | Qayerdan |

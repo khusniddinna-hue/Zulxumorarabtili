@@ -39,4 +39,7 @@ const done = [
   await telegram("setWebhook", { url: hook, secret_token: createHmac("sha256", token).update("webhook").digest("hex"), allowed_updates: ["message"] }),
   await telegram("setChatMenuButton", { menu_button: { type: "web_app", text: "Darslar", web_app: { url: `https://${host}` } } }),
 ];
-console.log(done.every((r) => r.ok) ? `@${me.result.username} ulandi.` : `Bot to'liq ulanmadi: ${done.map((r) => r.description).join(" ")}`);
+const failed = done.filter((r) => !r.ok).map((r) => r.description).join(" ");
+if (!failed) console.log(`@${me.result.username} ulandi.`);
+// Yangi ochilgan manzilni Telegram bir muddat topa olmaydi (birinchi deploy). Ilova ishlayveradi, faqat bot javob bermaydi.
+else console.warn(`@${me.result.username} to'liq ulanmadi: ${failed}. Bir necha daqiqadan keyin Redeploy ni bosing yoki ilovada Boshqaruv, Bot bo'limidan ulang.`);
