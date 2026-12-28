@@ -26,4 +26,5 @@ create role app login; -- paroli bilan
 grant app to postgres;
 grant usage, create on schema public, private to app;
 alter table public.teachers owner to app;
+revoke all on public.teachers from anon, authenticated, service_role;
 alter table private.app_secret owner to app;
