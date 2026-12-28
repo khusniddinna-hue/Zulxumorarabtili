@@ -7,11 +7,11 @@ export const maxDuration = 300;
 // Vercel har kuni 18:00–19:00 (Toshkent) orasida chaqiradi: vercel.json.
 // Bugun shug‘ullanmagan va takrorlanadigan so‘zi bor o‘quvchilarga eslatma. Bir hafta kirmaganlarga faqat 14- va 30-kuni.
 export async function GET(req: Request) {
-  // CRON_SECRET bo‘lsa, Vercel uni o‘zi yuboradi. Bo‘lmasa, faqat eslatma vaqtida ishlaydi: begona chaqirsa ham
-  // o‘sha soatda baribir ketadigan xabar ketadi, bot_log esa bir kunda ikkinchisini yubormaydi.
+  // CRON_SECRET bo‘lsa, Vercel uni o‘zi yuboradi. Bo‘lmasa, faqat kechqurun (18:00–21:00, Vercel kechiksa ham ulguradi) ishlaydi:
+  // begona chaqirsa ham baribir ketadigan xabar ketadi, bot_log esa bir kunda ikkinchisini yubormaydi.
   const secret = process.env.CRON_SECRET;
   const hour = new Date(Date.now() + 5 * 3600e3).getUTCHours();
-  if (secret ? req.headers.get("authorization") !== `Bearer ${secret}` : hour !== 18) return new Response(null, { status: 401 });
+  if (secret ? req.headers.get("authorization") !== `Bearer ${secret}` : hour < 18 || hour > 20) return new Response(null, { status: 401 });
   const sql = db();
   const rows = await sql<{ id: string; streak: number; alive: boolean; due: number; today: string }[]>`
     select u.id::text, u.streak, u.last_active = ${TODAY()} - 1 as alive, count(*)::int as due, ${TODAY()}::text as today

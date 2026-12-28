@@ -72,8 +72,9 @@ const seconds = (n: number) => `${n.toFixed(1).replace(".", ",")} soniya`;
 function Waves({ sample, mine, label }: { sample: Loudness | null; mine: Loudness; label: string }) {
   const longest = Math.max(sample?.seconds ?? 0, mine.seconds);
   const shape = ({ levels, seconds: s }: Loudness) => {
+    const y = (v: number) => v ** 0.6 * 22; // past tovushlar ham ko‘rinsin
     const x = (i: number) => ((i / (levels.length - 1)) * (s / longest) * 320).toFixed(1);
-    return `M${levels.map((v, i) => `${x(i)} ${(24 - v * 22).toFixed(1)}`).join("L")}L${levels.map((v, i) => `${x(i)} ${(24 + v * 22).toFixed(1)}`).reverse().join("L")}z`;
+    return `M${levels.map((v, i) => `${x(i)} ${(24 - y(v)).toFixed(1)}`).join("L")}L${levels.map((v, i) => `${x(i)} ${(24 + y(v)).toFixed(1)}`).reverse().join("L")}z`;
   };
   return (
     <div className="waves">

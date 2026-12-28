@@ -112,7 +112,10 @@ export function loudness(buffer: AudioBuffer): Loudness | null {
   }
   const peak = Math.max(0, ...levels);
   if (peak < 0.004) return null;
-  const loud = (v: number) => v > peak * 0.08;
+  // Chegara xonadagi shovqinga qarab tanlanadi: so‘z oxiridagi past tovushlar (t, f, k) ham uzunlikka kirsin.
+  const noise = [...levels].sort((a, b) => a - b)[Math.floor(levels.length / 10)];
+  const limit = Math.min(peak * 0.15, Math.max(peak * 0.03, noise * 3));
+  const loud = (v: number) => v > limit;
   const from = levels.findIndex(loud), to = levels.findLastIndex(loud) + 1;
   if (to - from < 4) return null;
   const part = levels.slice(from, to).map((v) => v / peak);

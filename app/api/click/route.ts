@@ -1,11 +1,15 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { keys, lockOrder, notifyPaid, settle } from "@/lib/payments";
 
 // Click SHOP API: Prepare (action=0) va Complete (action=1) shu bitta manzilga keladi.
 type Outcome = [code: number, note: string, paid?: Awaited<ReturnType<typeof settle>>];
 
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const same = (a: string, b: string) => {
+  const [x, y] = [Buffer.from(a), Buffer.from(b)];
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 export async function POST(req: Request) {
   const form = await req.formData().catch(() => new FormData());
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
       await tx`update payments set click_id = ${f("click_trans_id")} where id = ${order.id}`;
       return [0, "Success", done];
     });
-    if (paid) await notifyPaid(paid);
+    if (paid) after(() => notifyPaid(paid)); // to‘lov tizimi javobni Telegram’ni kutmasdan oladi
     return answer(code, note);
   } catch (e) {
     console.error("click:", e);

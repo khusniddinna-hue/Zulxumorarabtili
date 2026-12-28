@@ -21,7 +21,8 @@ export const payTag: Record<PayStatus, React.ReactNode> = {
 };
 
 export default function Pay() {
-  const { refresh, toast } = useApp();
+  const { home, refresh, toast } = useApp();
+  const teacher = home.user.role === "admin";
   const { busy, run } = useAction();
   const { data, error, reload } = useApi<PayInfo>("pay");
   const [planId, setPlanId] = useState<number | null>(null);
@@ -62,7 +63,7 @@ export default function Pay() {
           <p className="muted small">{active ? "Uzaytirsangiz, yangi muddat shu sanaga qo‘shiladi." : data.free_lessons ? `Birinchi ${data.free_lessons} ta dars bepul. Qolganlari obuna bilan ochiladi.` : "Darslar obuna bilan ochiladi."}</p>
         </div>
       </section>
-      {!data.paid && <p className="card muted small">Pullik rejim o‘chiq: o‘quvchilar bu sahifani hozir ko‘rmaydi. Siz sinab ko‘rishingiz mumkin.</p>}
+      {!data.paid && <p className="card muted small">{teacher ? "Pullik rejim o‘chiq: o‘quvchilar bu sahifani hozir ko‘rmaydi. Siz sinab ko‘rishingiz mumkin." : "Hozir hamma darslar bepul, hech narsa to‘lash shart emas."}</p>}
 
       {plan && <>
         <h2 style={{ padding: "4px 4px 0" }}>Tarif</h2>
@@ -95,7 +96,7 @@ export default function Pay() {
         ))}
         {!data.card && !data.methods.click && !data.methods.payme && <p className="card muted">To‘lov usuli hali sozlanmagan.</p>}
       </>}
-      {!plan && <p className="card muted">Tariflar hali qo‘shilmagan.</p>}
+      {!plan && (data.paid || teacher) && <p className="card muted">Tariflar hali qo‘shilmagan.</p>}
 
       {data.history.length > 0 && <>
         <h2 style={{ padding: "4px 4px 0" }}>To‘lovlar tarixi</h2>

@@ -125,8 +125,14 @@ export function Avatar({ user, size = 44 }: { user: { first_name: string; photo_
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: [NoInfer<T>, string][]; onChange(v: NoInfer<T>): void }) {
+  const bar = useRef<HTMLDivElement>(null);
+  // Bo‘limlar ko‘p bo‘lsa, qator yon tomonga suriladi: tanlangani doim ko‘rinib tursin (botdan ochilganda ham).
+  useEffect(() => {
+    const el = bar.current, on = el?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (el && on && el.scrollWidth > el.clientWidth) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
+  }, [value]);
   return (
-    <div className="seg" role="tablist">
+    <div className="seg" role="tablist" ref={bar}>
       {options.map(([v, label]) => (
         <button key={v} role="tab" aria-selected={v === value} onClick={() => { haptic.tap(); onChange(v); }}>{label}</button>
       ))}

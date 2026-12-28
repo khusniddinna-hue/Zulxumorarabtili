@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import type { TransactionSql } from "postgres";
 import { db } from "@/lib/db";
 import { keys, lockOrder, notifyPaid, refund, settle } from "@/lib/payments";
@@ -116,7 +117,8 @@ export async function POST(req: Request) {
   try {
     const out = await db().begin((tx) => method(tx, body.params ?? {})) as Outcome;
     if (out instanceof PaymeError) return fail(out);
-    if (out.paid) await notifyPaid(out.paid);
+    const { paid } = out;
+    if (paid) after(() => notifyPaid(paid)); // to‘lov tizimi javobni Telegram’ni kutmasdan oladi
     return Response.json({ result: out.result, id });
   } catch (e) {
     if (e instanceof PaymeError) return fail(e);
