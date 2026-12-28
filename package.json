@@ -1,0 +1,27 @@
+{
+  "name": "zulxumorarabtili",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db": "node db/apply.mjs",
+    "vercel-build": "node db/apply.mjs && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "^6.0.1",
+    "@fontsource/amiri": "^6.0.0",
+    "@fontsource/scheherazade-new": "^6.0.0",
+    "next": "16.5.3",
+    "postgres": "^4.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}
