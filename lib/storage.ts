@@ -1,9 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { HttpError } from "./auth";
+import { filesKey, HttpError } from "./auth";
 
-// Fayllar yopiq "uploads" bucket’ida, unga faqat server maxfiy kalit bilan kiradi. Kalit bo‘lmasa (kompyuterda sinash) fayllar .uploads/ ga yoziladi.
+// Fayllar yopiq "uploads" bucket’ida. Bu kalit ochiq (publishable), o‘zi hech narsaga ruxsat bermaydi: baza qo‘shimcha
+// x-app-key ni ham tekshiradi (db/supabase.sql). U bot tokenidan hosil qilinadi, shuning uchun alohida sozlash shart emas.
+// Vercel’dan tashqarida (kompyuterda sinash) fayllar .uploads/ ga yoziladi.
+const SUPABASE_URL = "https://zujzqgrizfmnqvyrgteg.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_VQ_GlrVBlthXNjI2UV8M3A_yNnMWOar";
 const BUCKET = "uploads";
 const LOCAL = path.join(process.cwd(), ".uploads");
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel so‘rov hajmi cheklovi 4.5 MB
@@ -13,17 +17,10 @@ const EXT: Record<string, string> = {
   "audio/mp3": "mp3", "audio/m4a": "m4a", "audio/x-wav": "wav", "audio/vnd.wave": "wav", "audio/opus": "ogg", "application/ogg": "ogg",
 };
 
-function supabase() {
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!key) {
-    if (process.env.VERCEL) throw new Error("SUPABASE_SECRET_KEY sozlanmagan");
-    return null;
-  }
-  // Loyiha manzili baza havolasidagi foydalanuvchi nomida bor: postgres.<loyiha>
-  const ref = decodeURIComponent(new URL(process.env.DATABASE_URL!).username).split(".")[1];
-  const url = process.env.SUPABASE_URL ?? `https://${ref}.supabase.co`;
-  return { url: `${url}/storage/v1`, headers: { apikey: key, ...(key.startsWith("eyJ") && { Authorization: `Bearer ${key}` }) } as Record<string, string> };
-}
+const supabase = () =>
+  process.env.VERCEL
+    ? { url: `${SUPABASE_URL}/storage/v1`, headers: { apikey: PUBLISHABLE_KEY, "x-app-key": filesKey() } }
+    : null;
 
 /** Brauzerlar bir formatni turlicha ataydi, ba’zan umuman aytmaydi: yagona turga keltiriladi. */
 function fileType(file: File) {

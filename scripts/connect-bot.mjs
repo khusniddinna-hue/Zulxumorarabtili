@@ -1,0 +1,37 @@
+// Deploy oxirida botni ilovaga o'zi ulaydi: webhook va chat pastidagi "Darslar" tugmasi. (Qo'lda: Boshqaruv, Bot bo'limi.)
+import { createHmac } from "node:crypto";
+
+const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+if (process.env.VERCEL_ENV !== "production" || !host) {
+  console.log("Bot ulanmadi: bu production emas.");
+  process.exit(0);
+}
+if (!token) throw new Error("TELEGRAM_BOT_TOKEN sozlanmagan");
+
+const api = process.env.TELEGRAM_API ?? "https://api.telegram.org";
+async function telegram(method, body = {}) {
+  const res = await fetch(`${api}/bot${token}/${method}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
+  });
+  return res.json();
+}
+
+let me, info;
+try {
+  me = await telegram("getMe");
+  info = await telegram("getWebhookInfo");
+} catch {
+  // Manzilda token bor, shuning uchun xato matni ekranga chiqarilmaydi.
+  console.warn("Telegram javob bermadi. Botni ilovadagi Boshqaruv, Bot bo'limidan ulang.");
+  process.exit(0);
+}
+if (!me.ok) throw new Error("TELEGRAM_BOT_TOKEN noto'g'ri. BotFather bergan tokenni to'liq nusxalang.");
+const hook = `https://${host}/api/telegram`;
+if (info.result?.url && info.result.url !== hook) throw new Error(`@${me.result.username} boshqa ilovaga ulangan. Bu ilova uchun BotFather'da yangi bot oching.`);
+
+const done = [
+  await telegram("setWebhook", { url: hook, secret_token: createHmac("sha256", token).update("webhook").digest("hex"), allowed_updates: ["message"] }),
+  await telegram("setChatMenuButton", { menu_button: { type: "web_app", text: "Darslar", web_app: { url: `https://${host}` } } }),
+];
+console.log(done.every((r) => r.ok) ? `@${me.result.username} ulandi.` : `Bot to'liq ulanmadi: ${done.map((r) => r.description).join(" ")}`);

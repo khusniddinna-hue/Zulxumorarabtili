@@ -11,7 +11,7 @@ export class HttpError extends Error {
 }
 
 export function botToken() {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN sozlanmagan");
   return token;
 }
@@ -38,8 +38,10 @@ export async function requireUser(req: Request): Promise<User> {
   if (!tg) throw new HttpError(401, "Ilovani yopib, Telegram orqali qayta oching.");
 
   const admins = (process.env.ADMIN_USERNAMES ?? "").toLowerCase().split(/[\s,@]+/).filter(Boolean);
-  const role = tg.username && admins.includes(tg.username.toLowerCase()) ? "admin" : "student";
+  const username = tg.username?.toLowerCase() ?? "";
   const sql = db();
+  const [{ teacher }] = await sql`select exists (select 1 from teachers where username = ${username}) as teacher`;
+  const role = teacher || admins.includes(username) ? "admin" : "student";
   const [user] = await sql<User[]>`
     insert into users (id, first_name, last_name, username, photo_url, role)
     values (${tg.id}, ${tg.first_name ?? ""}, ${tg.last_name ?? ""}, ${tg.username ?? null}, ${tg.photo_url ?? null}, ${role})
@@ -71,4 +73,6 @@ export function checkFileSig(key: string, exp: string | null, sig: string | null
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
+/** Fayl omboriga kirish kaliti. db/apply.mjs uning xeshini bazaga yozadi: ikkalasi bir xil hisoblashi shart. */
+export const filesKey = () => hmac(botToken(), "files").toString("hex");
 export const webhookSecret = () => hmac(botToken(), "webhook").toString("hex");

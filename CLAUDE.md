@@ -12,7 +12,7 @@ Arab tili o'quvchilari uchun Telegram mini app. Egasi dasturchi emas: javoblarni
 Vercel loyihasi shu GitHub repozitoriysiga ulanadi. `main` ga tushgan har bir commit darhol o'quvchilar ko'radigan ilovaga chiqadi, shuning uchun boshqa tarmoqda ishlang va `main` ga faqat egasi rozi bo'lgach qo'shing.
 
 1. `npm run build`, keyin `npx tsc --noEmit` xatosiz o'tsin.
-2. `main` ga qo'shing. Vercel `vercel-build` ni ishga tushiradi: jadvallar, `uploads` papkasi (bucket) va bo'sh bazaga boshlang'ich darslar o'zi yoziladi.
+2. `main` ga qo'shing. Vercel `vercel-build` ni ishga tushiradi: jadvallar va bo'sh bazaga boshlang'ich darslar o'zi yoziladi, bot ham o'zi ulanadi (`scripts/connect-bot.mjs`).
 3. Manzil ochilishini va `/api/home` kirishsiz 401 qaytarishini tekshiring.
 
 Vercel'dagi muhit o'zgaruvchilari (faqat Production):
@@ -20,11 +20,11 @@ Vercel'dagi muhit o'zgaruvchilari (faqat Production):
 | Nomi | Qayerdan |
 | --- | --- |
 | `DATABASE_URL` | Supabase, **Connect**, **Transaction pooler** (port 6543), parol qo'yilgan holda |
-| `SUPABASE_SECRET_KEY` | Supabase, **Settings, API Keys**, secret key |
 | `TELEGRAM_BOT_TOKEN` | @BotFather |
-| `ADMIN_USERNAMES` | o'qituvchilarning username'lari, vergul bilan |
 
-Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hududida: Supabase loyihasi Irlandiyada (`eu-west-1`) bo'lsin.
+Supabase loyihasi: `zujzqgrizfmnqvyrgteg` (`eu-west-1`). `db/supabase.sql` unga qo'llangan. Fayl ombori kaliti bot tokenidan hosil qilinadi (`filesKey`), xeshini build bazaga yozadi. O'qituvchilar `teachers` jadvalida (username, kichik harflarda); sinov uchun `ADMIN_USERNAMES` ham ishlaydi.
+
+Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hududida, chunki baza Irlandiyada.
 
 ## Tuzilishi
 

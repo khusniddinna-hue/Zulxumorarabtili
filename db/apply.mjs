@@ -1,5 +1,6 @@
 // Bazani tayyorlaydi: jadvallar + (baza bo'sh bo'lsa) boshlang'ich darslar.
 // Vercel'da har deploy paytida o'zi ishlaydi (package.json: vercel-build). Qo'lda: DATABASE_URL=... npm run db
+import { createHash, createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import { units } from "./content.mjs";
@@ -41,19 +42,26 @@ function seedSql() {
   return `begin;\n${out.join("\n")}\ncommit;`;
 }
 
-const url = process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL?.trim();
+if (url && /\[|\]/.test(url)) throw new Error("DATABASE_URL ichida [YOUR-PASSWORD] qolib ketgan: qavslari bilan o'chirib, o'rniga parolni yozing.");
 if (!url && process.env.VERCEL_ENV === "preview") {
   console.log("Sinov nusxasi (preview): baza ulanmagan, bu qadam o'tkazib yuborildi.");
   process.exit(0);
 }
 if (!url) throw new Error("DATABASE_URL sozlanmagan");
+if (process.env.VERCEL && !url.includes("zujzqgrizfmnqvyrgteg")) throw new Error("DATABASE_URL boshqa loyihaniki. Supabase'dagi zulxumorarabtili loyihasidan oling.");
 const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
 const sql = postgres(url, { prepare: false, max_pipeline: 1, max: 1, onnotice: () => {}, ssl: local ? false : "require" });
 await sql.unsafe(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
-// Supabase'da rasm va ovozlar uchun yopiq papka (bucket). Oddiy Postgres'da bu qadam kerak emas.
-const [{ storage }] = await sql.unsafe("select to_regclass('storage.buckets') is not null as storage");
-if (storage) await sql.unsafe(`insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-  values ('uploads', 'uploads', false, 4194304, array['image/*', 'audio/*']) on conflict (id) do nothing`);
+// Fayl ombori kalitining xeshi (lib/auth.ts: filesKey). Bot tokeni almashsa, keyingi deploy uni yangilaydi.
+const [{ secret }] = await sql.unsafe("select to_regclass('private.app_secret') is not null as secret");
+if (secret) {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  if (!token) throw new Error("TELEGRAM_BOT_TOKEN sozlanmagan");
+  const key = createHmac("sha256", token).update("files").digest("hex");
+  const hash = createHash("sha256").update(key).digest("hex");
+  await sql.unsafe(`begin; delete from private.app_secret; insert into private.app_secret values ('${hash}'); commit;`);
+}
 const [{ n }] = await sql.unsafe("select count(*)::int as n from units");
 if (n === 0) {
   await sql.unsafe(seedSql());
