@@ -3,7 +3,8 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
-import { Icon } from "./icons";
+import { Scene, type SceneKind } from "./Art";
+import { Icon, type IconName } from "./icons";
 
 export type Route =
   | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
@@ -138,6 +139,24 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
       ))}
     </div>
   );
+}
+
+/** Sahifa boshidagi rasmli katta kartochka. */
+export function Banner({ title, arabic, text, tone = "blue", scene, glyph, children }: {
+  title: string; arabic?: string; text?: React.ReactNode; tone?: "blue" | "gold" | "jade"; scene: SceneKind; glyph?: string; children?: React.ReactNode;
+}) {
+  return (
+    <section className={`banner ${tone}`}>
+      <Scene kind={scene} glyph={glyph} />
+      <div className="banner-text">{arabic && <span className="ar welcome" lang="ar" dir="rtl">{arabic}</span>}<h1>{title}</h1>{text && <p>{text}</p>}</div>
+      {children}
+    </section>
+  );
+}
+
+/** Burchagida belgisi bor raqamli kartochka. */
+export function Stat({ icon, value, label }: { icon: IconName; value: React.ReactNode; label: string }) {
+  return <div className="card stat"><span className="notch"><Icon name={icon} /></span><b>{value}</b><span className="small">{label}</span></div>;
 }
 
 export function Loading({ error, retry }: { error?: string; retry?: () => void }) {

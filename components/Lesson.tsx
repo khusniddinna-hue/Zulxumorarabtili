@@ -8,7 +8,7 @@ import type { Lesson, Reward, Word } from "@/lib/types";
 import Homework from "./Homework";
 import { Icon } from "./icons";
 import { PracticeTiles } from "./Practice";
-import { Ar, Header, Loading, Mixed, Segmented, Sheet, Sound, Star, useAction, useApp, useSpeak } from "./ui";
+import { Ar, Banner, Header, Loading, Mixed, Segmented, Sheet, Sound, Star, useAction, useApp, useSpeak } from "./ui";
 import { writable } from "./Writing";
 
 type Part = "lesson" | "words" | "quiz" | "homework";
@@ -38,9 +38,12 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
 
   return (
     <>
-      <Header title={l.title} />
+      <Header title={part === "lesson" ? "Dars" : l.title} />
       {parts.length > 1 && <Segmented value={part} options={parts} onChange={setPart} />}
 
+      {part === "lesson" && <Banner title={l.title} scene="lesson" glyph={l.arabic || "ض"} text={l.summary && <Mixed>{l.summary}</Mixed>}>
+        {l.words.length + l.questions.length > 0 && <div className="wrap chips num">{l.words.length > 0 && <span><Icon name="cards" size={18} />{l.words.length} ta so‘z</span>}{l.questions.length > 0 && <span><Icon name="check" size={18} />{l.questions.length} ta savol</span>}</div>}
+      </Banner>}
       {part === "lesson" && <div className={`split${l.words.length ? "" : " solo"}`}>
         <div className="split-main">
           {l.video_url && <Video url={l.video_url} title={l.title} />}

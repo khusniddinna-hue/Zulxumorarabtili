@@ -41,7 +41,7 @@ export default function App() {
     if (!app) return;
     const theme = () => {
       document.documentElement.dataset.theme = app.colorScheme;
-      const bg = app.colorScheme === "dark" ? "#0e1420" : "#eff2f6";
+      const bg = app.colorScheme === "dark" ? "#0e1420" : "#f4f6fb";
       if (supports("6.1")) { app.setHeaderColor(bg); app.setBackgroundColor(bg); }
     };
     theme();
