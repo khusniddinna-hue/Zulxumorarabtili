@@ -31,7 +31,7 @@ export function Invite() {
       <p className="muted small">Do‘stingiz havola orqali kirib, birinchi darsini tugatsa, sizga {data?.inviter_xp ?? 50} ball, unga {data?.friend_xp ?? 20} ball beriladi.</p>
       {!!data?.invited && <p className="small num"><b>{data.invited}</b> do‘stingiz qo‘shildi, <b>{data.rewarded}</b> tasi birinchi darsini tugatdi.</p>}
       <div className="row">
-        <button className="btn" disabled={!data} onClick={() => share(data!.link, `Men arab tilini "${APP_NAME}" ilovasida o‘rganyapman. Sen ham qo‘shil!`)}><Icon name="share" size={20} />Yuborish</button>
+        <button className="btn" disabled={!data} onClick={() => share(data!.link, `Men arab tilini "${APP_NAME}" ilovasida o‘rganyapman. Siz ham qo‘shiling!`)}><Icon name="share" size={20} />Yuborish</button>
         <button className="btn plain s" style={{ minHeight: 50 }} disabled={!data} onClick={() => copy(data!.link).then((ok) => toast(ok ? "Havola nusxalandi" : "Nusxalab bo‘lmadi"))}>Nusxalash</button>
       </div>
     </section>
