@@ -5,6 +5,7 @@ import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
 import { Scene, type SceneKind } from "./Art";
 import { Icon, type IconName } from "./icons";
+import { Ink } from "./Ink";
 
 export type Route =
   | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
@@ -36,10 +37,9 @@ export function useAction() {
 
 /** Sakkiz qirrali yulduz ichida harf yoki qisqa so‘z. `sealed`: yakunlangan dars nishoni. */
 export function Star({ children, size = 56, sealed }: { children: string; size?: number; sealed?: boolean }) {
-  const letters = children.replace(/\p{M}/gu, "").length;
   return (
-    <span className={`star${sealed ? " sealed" : ""}`} style={{ "--s": `${size}px`, "--f": letters < 2 ? 0.5 : letters < 4 ? 0.34 : 0.27 } as React.CSSProperties}>
-      <span lang="ar" dir="rtl">{children}</span>
+    <span className={`star${sealed ? " sealed" : ""}`} style={{ "--s": `${size}px` } as React.CSSProperties}>
+      <svg viewBox="0 0 100 100" role="img" aria-label={children}><Ink x={50} y={50} r={sealed ? 28 : 31}>{children}</Ink></svg>
     </span>
   );
 }

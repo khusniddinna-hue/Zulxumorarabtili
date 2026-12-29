@@ -38,7 +38,7 @@ ${text(716, fit(title, 48, 1300), title, `font-weight="700" fill="${BLUE}"`)}
 <text x="170" y="936" font-size="28" font-weight="700">${esc(date)}</text><text x="170" y="976" font-size="22" fill="${MUTED}">№ ${esc(code)}</text>
 <text x="1250" y="957" font-size="34" font-weight="700" text-anchor="end">${esc(APP_NAME)}</text>
 <path d="${star(1350, 945, 78)}" fill="${GOLD}"/><path d="${star(1350, 945, 70)}" fill="${BLUE}"/>
-<text x="1350" y="950" font-size="64" font-family="Amiri" font-weight="700" fill="#fff" text-anchor="middle">ع</text>
+<text x="1342.5" y="945" font-size="64" font-family="Amiri" font-weight="700" fill="#fff" text-anchor="middle">ع</text>
 </svg>`;
   return new Resvg(svg, { font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: "Onest" } }).render().asPng();
 }

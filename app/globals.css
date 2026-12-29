@@ -93,7 +93,7 @@ button.item:active { background: var(--sunken); }
 .star { position: relative; display: grid; place-items: center; flex: none; width: var(--s, 56px); height: var(--s, 56px); color: var(--tone, var(--main-ink)); isolation: isolate; }
 .star::before, .star::after { content: ""; position: absolute; z-index: -1; clip-path: var(--khatam); }
 .star::before { inset: 0; background: var(--tint, var(--main-soft)); }
-.star > span { font-family: var(--arabic); font-size: calc(var(--s, 56px) * var(--f, .5)); line-height: 1; white-space: nowrap; translate: 0 -.1em; }
+.star > svg { width: 100%; height: 100%; }
 /* Yakunlangan dars nishoni */
 .star.sealed { color: #fff; }
 .star.sealed::before { background: var(--gold); }
