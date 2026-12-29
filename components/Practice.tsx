@@ -7,7 +7,7 @@ import { haptic } from "@/lib/telegram";
 import type { PracticeData, PracticeKind, PracticeWord, Reward } from "@/lib/types";
 import { Icon } from "./icons";
 import Speaking from "./Speaking";
-import { Ar, Empty, Header, Loading, Mixed, Star, useApp, useKeys } from "./ui";
+import { Ar, Empty, Header, Loading, Mixed, Star, useApp, useKeys, usePlaying } from "./ui";
 import Writing, { letterItem, wordItem, writable, type WritingItem } from "./Writing";
 
 const KINDS: Record<PracticeKind, { glyph: string; label: string }> = {
@@ -109,7 +109,8 @@ function Choices({ list, onDone }: { list: Choice[]; onDone(good: number, total:
   useKeys(onKey);
   const q = list[index];
   const done = picked !== null;
-  const play = () => { speak(q.say); };
+  const [sounding, say] = usePlaying(speak);
+  const play = () => { say(q.say); };
   // iPhone birinchi ovozni faqat bosilganda chiqaradi: shuning uchun katta tugma ham bor.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(play, [index]);
@@ -138,9 +139,9 @@ function Choices({ list, onDone }: { list: Choice[]; onDone(good: number, total:
     <>
       <Header title={`${index + 1} / ${list.length}`} />
       <div className="meter"><i style={{ width: `${((index + (done ? 1 : 0)) / list.length) * 100}%` }} /></div>
-      <h1 style={{ marginTop: 12, textAlign: "center" }}>{q.title}</h1>
-      <button className="listen" aria-label="Eshitish" onClick={play}><Icon name="sound" size={52} /></button>
-      <div className={q.heard ? "sounds" : "col"} style={{ gap: 10 }}>
+      <h1 key={`t${index}`} style={{ marginTop: 12, textAlign: "center" }}>{q.title}</h1>
+      <button className={`listen${sounding ? " sounding" : ""}`} aria-label="Eshitish" onClick={play}><Icon name="sound" size={52} /></button>
+      <div key={`o${index}`} className={q.heard ? "sounds" : "col"} style={{ gap: 10 }}>
         {q.options.map((o, i) => (
           <button key={i} disabled={done && !q.heard} onClick={() => choose(i)}
             className={`option${done && i === q.answer ? " right" : done && i === picked ? " wrong" : ""}`}>

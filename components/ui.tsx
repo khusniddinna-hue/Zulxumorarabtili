@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
@@ -60,10 +60,22 @@ export function useSpeak() {
   return async (text: string) => { if (!(await speak(text))) toast("Bu so‘zga o‘qituvchi hali ovoz qo‘shmagan."); };
 }
 
+/** Ovoz tugaguncha `on` true: tugma shu payt jonlanadi (.sounding). */
+export function usePlaying(play: (text: string) => Promise<unknown>) {
+  const [on, setOn] = useState(false);
+  const last = useRef(0);
+  const start = async (text: string) => {
+    const id = ++last.current;
+    setOn(true);
+    try { await play(text); } finally { if (id === last.current) setOn(false); }
+  };
+  return [on, start] as const;
+}
+
 export function Sound({ text, size = 22 }: { text: string; size?: number }) {
-  const say = useSpeak();
+  const [on, say] = usePlaying(useSpeak());
   return (
-    <button type="button" className="icon-btn" aria-label="Talaffuzini eshitish" onClick={(e) => { e.stopPropagation(); say(text); }}>
+    <button type="button" className={`icon-btn${on ? " sounding" : ""}`} aria-label="Talaffuzini eshitish" onClick={(e) => { e.stopPropagation(); say(text); }}>
       <Icon name="sound" size={size} />
     </button>
   );
@@ -132,6 +144,21 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
     const el = bar.current, on = el?.querySelector<HTMLElement>("[aria-selected=true]");
     if (el && on && el.scrollWidth > el.clientWidth) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
   }, [value]);
+  // Tanlangan tugmaning o‘rni va eni: orqa fon shu yerga siljib boradi (motion.css).
+  useLayoutEffect(() => {
+    const el = bar.current!;
+    const place = () => {
+      const on = el.querySelector<HTMLElement>("[aria-selected=true]");
+      if (!on?.offsetWidth) return;
+      el.style.setProperty("--x", `${on.offsetLeft}px`);
+      el.style.setProperty("--w", `${on.offsetWidth}px`);
+      el.dataset.ready = "";
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    for (const b of el.children) watch.observe(b);
+    return () => watch.disconnect();
+  }, [value, options.length]);
   return (
     <div className="seg" role="tablist" ref={bar}>
       {options.map(([v, label]) => (
