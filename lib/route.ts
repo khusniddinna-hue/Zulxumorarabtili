@@ -1,4 +1,4 @@
-import { HttpError, requireAdmin, requireUser } from "./auth";
+import { HttpError, requireAdmin, requireGuest, requireUser } from "./auth";
 import type { User } from "./types";
 
 type Ctx = { params: Promise<Record<string, string>> };
@@ -9,12 +9,14 @@ const wrap = (guard: (req: Request) => Promise<User>, fn: Handler) => async (req
     const user = await guard(req);
     return Response.json((await fn({ req, user, params: await ctx.params })) ?? { ok: true });
   } catch (e) {
-    if (e instanceof HttpError) return Response.json({ error: e.message }, { status: e.status });
+    if (e instanceof HttpError) return Response.json({ error: e.message, entry: e.entry }, { status: e.status });
     console.error(e);
     return Response.json({ error: "Serverda xatolik. Birozdan keyin qayta urining." }, { status: 500 });
   }
 };
 
+/** Ruxsati yo‘q odam ham chaqira oladi: faqat ruxsat so‘rash uchun. */
+export const guestRoute = (fn: Handler) => wrap(requireGuest, fn);
 export const userRoute = (fn: Handler) => wrap(requireUser, fn);
 export const adminRoute = (fn: Handler) => wrap(requireAdmin, fn);
 

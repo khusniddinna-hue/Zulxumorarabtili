@@ -42,7 +42,7 @@ export async function audience(lessonId: number, { group, common }: { group?: nu
   const settings = await getSettings();
   return sql<{ id: string }[]>`
     select s.id::text from users s join lessons l on l.id = ${lessonId} and l.published join units u on u.id = l.unit_id and u.published
-    where s.role = 'student' and s.notify and not s.bot_blocked and (u.group_id is null or u.group_id = s.group_id)
+    where s.role = 'student' and s.entry = 'approved' and s.notify and not s.bot_blocked and (u.group_id is null or u.group_id = s.group_id)
       ${group === undefined ? sql`` : sql`and s.group_id = ${group}`}
       ${common ? sql`and not exists (select 1 from group_homework g where g.group_id = s.group_id and g.lesson_id = l.id)` : sql``}
       ${settings.paid ? sql`and (s.paid_until > now() or ${lessonId} in (${freeLessons(settings)}))` : sql``}`;

@@ -1,5 +1,7 @@
+import { HttpError } from "./auth";
 import { notify, telegram } from "./bot";
 import { db } from "./db";
+import type { User } from "./types";
 
 export const INVITER_XP = 50, FRIEND_XP = 20;
 
@@ -24,4 +26,24 @@ export async function rewardInvite(friend: string) {
     return added.length > 0;
   });
   if (first) await notify(u.invited_by, `Do‘stingiz ${u.first_name} birinchi darsini tugatdi. Sizga +${INVITER_XP} ball! 🎉`);
+}
+
+/** Taklif havolasi bilan kirgan o‘quvchini do‘stiga yoki guruhiga bog‘laydi. */
+export async function applyInvite(user: User, code: string) {
+  const sql = db();
+  if (user.role === "admin") return { message: "" };
+  if (code.startsWith("g")) {
+    const [group] = await sql`select id, title from groups where code = ${code.slice(1)}`;
+    if (!group) throw new HttpError(404, "Guruh havolasi eskirgan. O‘qituvchidan yangisini so‘rang.");
+    if (user.group_id === group.id) return { message: "" };
+    const joined = await sql`update users set group_id = ${group.id} where id = ${user.id} and group_id is null returning id`;
+    if (!joined.length) throw new HttpError(409, "Siz boshqa guruhdasiz. Guruhni o‘qituvchi almashtira oladi.");
+    return { message: `"${group.title}" guruhiga qo‘shildingiz` };
+  }
+  // Faqat yangi o‘quvchi va faqat undan oldin ro‘yxatdan o‘tgan odam taklifi hisoblanadi.
+  if (/^r\d{1,18}$/.test(code)) await sql`update users u set invited_by = i.id from users i
+    where u.id = ${user.id} and i.id = ${code.slice(1)}::bigint and i.id <> u.id and u.invited_by is null
+      and u.created_at > now() - interval '1 day' and i.created_at < u.created_at
+      and not exists (select 1 from lesson_progress p where p.user_id = u.id and p.completed_at is not null)`;
+  return { message: "" };
 }

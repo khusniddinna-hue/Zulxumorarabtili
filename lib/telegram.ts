@@ -23,5 +23,14 @@ export const haptic = {
 };
 export { supports };
 
+/** Ilova do‘st yoki guruh havolasi bilan ochilgan bo‘lsa, uning kodi. */
+export function inviteCode() {
+  const code = new URLSearchParams(location.search).get("invite") ?? tg()?.initDataUnsafe?.start_param;
+  return code && /^[rg]\w{1,40}$/.test(code) ? code : null;
+}
+
+/** Bot orqali emas, havola orqali kirganlarga bot yoza olishi uchun Telegram ruxsati kerak. */
+export const allowBot = () => new Promise<void>((done) => (supports("6.9") ? tg()!.requestWriteAccess(() => done()) : done()));
+
 /** Telegram’ning "kimga yuborasiz" oynasini ochadi. */
 export const share = (url: string, text: string) => tg()?.openTelegramLink(`https://t.me/share/url?${new URLSearchParams({ url, text })}`.replaceAll("+", "%20"));

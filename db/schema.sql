@@ -233,3 +233,8 @@ alter table plans enable row level security;
 alter table payments enable row level security;
 alter table payme_transactions enable row level security;
 alter table certificates enable row level security;
+
+-- Ilovaga kirish ruxsati (lib/entry.ts): new (hali so'ramagan), pending (so'ragan), approved, denied (rad etilgan yoki olib qo'yilgan).
+-- Ustun qo'shilgan paytda bazada bor odamlarning hammasi approved bo'ladi, keyin kelganlar new dan boshlaydi.
+alter table users add column if not exists entry text not null default 'approved' check (entry in ('new', 'pending', 'approved', 'denied'));
+alter table users alter column entry set default 'new';

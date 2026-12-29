@@ -1,7 +1,9 @@
+/** Ilovaga kirish ruxsati: db/schema.sql */
+export type Entry = "new" | "pending" | "approved" | "denied";
 export type User = {
   id: string; first_name: string; last_name: string; username: string | null; photo_url: string | null;
   role: "student" | "admin"; xp: number; streak: number; best_streak: number; last_active: string | null; notify: boolean;
-  group_id: number | null; paid_until: string | null;
+  group_id: number | null; paid_until: string | null; entry: Entry;
 };
 export type LessonCard = {
   id: number; unit_id: number; title: string; arabic: string; summary: string; published: boolean;

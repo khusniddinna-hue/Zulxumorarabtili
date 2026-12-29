@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     join units n on n.id = l.unit_id and n.published and (n.group_id is null or n.group_id = u.group_id)
     join words w on w.lesson_id = l.id
     left join word_progress wp on wp.word_id = w.id and wp.user_id = u.id
-    where u.role = 'student' and u.notify and not u.bot_blocked
+    where u.role = 'student' and u.entry = 'approved' and u.notify and not u.bot_blocked
       and (wp.due is null or wp.due <= ${TODAY()})
       and (${TODAY()} - u.last_active between 1 and 7 or ${TODAY()} - u.last_active in (14, 30))
     group by u.id`;

@@ -1,13 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
-import { haptic, supports, tg } from "@/lib/telegram";
+import { haptic, inviteCode, supports, tg } from "@/lib/telegram";
 import type { Home } from "@/lib/types";
 import { APP_GLYPH, APP_NAME } from "@/lib/brand";
 import Admin from "./Admin";
 import { GroupScreen } from "./AdminGroups";
 import Deck from "./Deck";
 import Editor from "./Editor";
+import Gate from "./Gate";
 import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
 import Pay from "./Pay";
@@ -62,7 +63,7 @@ export default function App() {
 }
 
 function Shell() {
-  const { data: home, error, reload } = useApi<Home>("home");
+  const { data: home, error, entry, reload } = useApi<Home>("home");
   const [tab, setTabState] = useState<Tab>("home");
   const [stack, setStack] = useState<Route[]>(startRoute);
   const [message, setMessage] = useState("");
@@ -92,20 +93,26 @@ function Shell() {
     return () => back.offClick(pop);
   }, [pop]);
   useEffect(() => {
-    if (supports("6.1")) tg()!.BackButton[stack.length ? "show" : "hide"]();
+    if (supports("6.1")) tg()!.BackButton[stack.length && !entry ? "show" : "hide"]();
     if (!stack.length) reload();
-  }, [stack.length, reload]);
+  }, [stack.length, entry, reload]);
+
+  useEffect(() => {
+    window.addEventListener("entry", reload);
+    return () => window.removeEventListener("entry", reload);
+  }, [reload]);
 
   // Do‘st yoki guruh havolasi bilan kirgan bo‘lsa (?invite=KOD), bir marta serverga aytiladi.
   const ready = !!home;
   useEffect(() => {
     if (!ready) return;
-    const code = new URLSearchParams(location.search).get("invite") ?? tg()?.initDataUnsafe?.start_param;
-    if (!code || !/^[rg]\w{1,40}$/.test(code) || sessionStorage.getItem("invite") === code) return;
+    const code = inviteCode();
+    if (!code || sessionStorage.getItem("invite") === code) return;
     sessionStorage.setItem("invite", code);
     api<{ message: string }>("invite", { body: { code } }).then((r) => { if (r.message) { actions.toast(r.message); reload(); } }, (e) => actions.toast(e.message));
   }, [ready, actions, reload]);
 
+  if (entry) return <Gate entry={entry} reload={reload} />;
   if (!home) return <div className="shell"><main className="screen"><Loading error={error} retry={reload} /></main></div>;
   // Obunasiz yopiq dars o‘rniga to‘lov sahifasi ochiladi (bot xabaridagi tugma bilan kirganda ham).
   const isLocked = (r: Route) => {

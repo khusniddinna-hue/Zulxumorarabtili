@@ -9,7 +9,7 @@ import { Icon } from "./icons";
 import { Avatar, dateText, dayText, Empty, Files, Header, Loading, Mixed, Segmented, Sheet, Star, useAction, useApp } from "./ui";
 
 type AdminTab = "homework" | "lessons" | "students" | "groups" | "pay" | "bot";
-type Overview = { students: number; active: number; pending: number; payments: number; completions: number };
+type Overview = { students: number; requests: number; active: number; pending: number; payments: number; completions: number };
 let lastTab: AdminTab = "homework"; // darsni tahrirlab qaytganda o‘sha bo‘lim ochiladi
 
 export default function Admin({ initial }: { initial?: AdminTab }) {
@@ -23,10 +23,10 @@ export default function Admin({ initial }: { initial?: AdminTab }) {
         <div className="card"><b>{data?.active ?? "–"}</b><span className="muted small">Shu hafta kirgan</span></div>
       </div>
       <Segmented value={tab} onChange={(t) => { lastTab = t; setTab(t); }}
-        options={[["homework", data?.pending ? `Vazifa (${data.pending})` : "Vazifa"], ["lessons", "Darslar"], ["students", "O‘quvchi"], ["groups", "Guruhlar"], ["pay", data?.payments ? `To‘lov (${data.payments})` : "To‘lov"], ["bot", "Bot"]]} />
+        options={[["homework", data?.pending ? `Vazifa (${data.pending})` : "Vazifa"], ["lessons", "Darslar"], ["students", data?.requests ? `O‘quvchi (${data.requests})` : "O‘quvchi"], ["groups", "Guruhlar"], ["pay", data?.payments ? `To‘lov (${data.payments})` : "To‘lov"], ["bot", "Bot"]]} />
       {tab === "homework" && <Review onChange={reload} />}
       {tab === "lessons" && <Lessons />}
-      {tab === "students" && <Students />}
+      {tab === "students" && <Students onChange={reload} />}
       {tab === "groups" && <AdminGroups />}
       {tab === "pay" && <AdminPay onChange={reload} />}
       {tab === "bot" && <Bot />}
@@ -158,7 +158,29 @@ function Lessons() {
 
 type Student = User & { completed: number; avg_score: number | null; last_seen: string; group: string | null };
 
-function Students() {
+type Asker = Pick<User, "id" | "first_name" | "last_name" | "username" | "photo_url"> & { group: string | null; inviter: string | null };
+
+/** Ilovaga ruxsat so‘rab turganlar. So‘rov bo‘lmasa, hech narsa ko‘rinmaydi. */
+function Requests({ onChange }: { onChange(): void }) {
+  const { toast } = useApp();
+  const { busy, run } = useAction();
+  const { data, reload } = useApi<Asker[]>("admin/requests");
+  if (!data?.length) return null;
+  const decide = (a: Asker, allowed: boolean) => run(async () => {
+    try { await api(`admin/students/${a.id}/access`, { body: { allowed } }); haptic.success(); toast(allowed ? `${a.first_name}ga ruxsat berildi` : "So‘rov rad etildi"); }
+    finally { await reload(); onChange(); }
+  });
+  return (
+    <section className="col" style={{ gap: 8 }}><h2>Ruxsat so‘raganlar</h2>
+      <div className="list">{data.map((a) => (
+        <div className="item" key={a.id} style={{ flexWrap: "wrap" }}><Avatar user={a} />
+          <span className="grow" style={{ flexBasis: 170 }}><h3 className="clip">{a.first_name} {a.last_name}</h3><span className="muted small">{[a.username ? `@${a.username}` : "Username yo‘q", a.group, a.inviter && `${a.inviter} taklif qilgan`].filter(Boolean).join(", ")}</span></span>
+          <span className="row" style={{ gap: 8, marginLeft: "auto" }}><button className="btn s plain" disabled={busy} onClick={() => decide(a, false)}>Rad etish</button><button className="btn s" disabled={busy} onClick={() => decide(a, true)}>Ruxsat berish</button></span></div>))}</div>
+    </section>
+  );
+}
+
+function Students({ onChange }: { onChange(): void }) {
   const { home, toast } = useApp();
   const { busy, run } = useAction();
   const [q, setQ] = useState("");
@@ -167,9 +189,9 @@ function Students() {
   const { data: groups } = useApi<Group[]>("admin/groups");
   const [open, setOpen] = useState<Student | null>(null);
   useEffect(() => { const t = setTimeout(() => setQuery(q.trim()), 350); return () => clearTimeout(t); }, [q]);
-  const access = (s: Student, body: { group_id: number | null } | { days: number }, message: string) => run(async () => {
+  const access = (s: Student, body: { group_id: number | null } | { days: number } | { allowed: boolean }, message: string) => run(async () => {
     await api(`admin/students/${s.id}/access`, { body });
-    haptic.success(); toast(message); setOpen(null); await reload();
+    haptic.success(); toast(message); setOpen(null); await reload(); onChange();
   });
   const subscribed = (s: Student) => !!s.paid_until && new Date(s.paid_until) > new Date();
   const toggle = (s: Student) => run(async () => {
@@ -179,23 +201,27 @@ function Students() {
   });
   return (
     <>
+      <Requests onChange={() => { reload(); onChange(); }} />
       <input type="search" aria-label="O‘quvchini qidirish" placeholder="Ism yoki username" value={q} onChange={(e) => setQ(e.target.value)} />
       {!data && <Loading error={error} retry={reload} />}
       {data && !data.length && <Empty glyph="؟" title="Hech kim topilmadi" text="Ismni boshqacha yozib ko‘ring." />}
       {!!data?.length && <div className="list cards">{data.map((s) => (
         <button className="item" key={s.id} onClick={() => setOpen(s)}><Avatar user={s} />
-          <span className="grow"><h3 className="clip">{s.first_name} {s.last_name}</h3><span className="muted small">{s.role === "admin" ? "O‘qituvchi" : `${s.completed} dars, ${s.xp} ball${s.group ? `, ${s.group}` : ""}`}</span></span><Icon name="next" size={18} /></button>))}</div>}
+          <span className="grow"><h3 className="clip">{s.first_name} {s.last_name}</h3><span className="muted small">{s.role === "admin" ? "O‘qituvchi" : s.entry !== "approved" ? (s.entry === "new" ? "Ilovani ochgan, ruxsat so‘ramagan" : "Ruxsati yo‘q") : `${s.completed} dars, ${s.xp} ball${s.group ? `, ${s.group}` : ""}`}</span></span><Icon name="next" size={18} /></button>))}</div>}
       {open && <Sheet onClose={() => setOpen(null)}>
         <div className="row"><Avatar user={open} size={56} /><div className="grow"><h2 className="clip">{open.first_name} {open.last_name}</h2><p className="muted small">{open.username ? `@${open.username}` : "Username yo‘q"}</p></div></div>
         <div className="card col small num">
           {[["Jami ball", open.xp], ["Tugatilgan dars", open.completed], ["Ketma-ket kun", open.streak], ["Vazifa bahosi (o‘rtacha)", open.avg_score ?? "–"], ["Oxirgi kirgan", dateText(open.last_seen)]].map(([a, b]) => <div className="row" key={a}><span className="grow">{a}</span><b>{b}</b></div>)}
         </div>
-        {open.role !== "admin" && <>
+        {open.role !== "admin" && open.entry !== "approved" && <button className="btn" disabled={busy} onClick={() => access(open, { allowed: true }, "Ruxsat berildi")}>Ilovaga ruxsat berish</button>}
+        {open.role !== "admin" && open.entry === "approved" && <>
           {!!groups?.length && <label className="field">Guruhi<select value={open.group_id ?? ""} disabled={busy} onChange={(e) => access(open, { group_id: Number(e.target.value) || null }, "Guruh o‘zgardi")}>
             <option value="">Guruhsiz</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
           <h3>Obuna: {subscribed(open) ? `${dayText(open.paid_until!)} gacha` : "yo‘q"}</h3>
           <div className="wrap">{[7, 30, 90].map((d) => <button key={d} className="btn s soft" disabled={busy} onClick={() => access(open, { days: d }, `${d} kun qo‘shildi`)}>+{d} kun</button>)}
             {subscribed(open) && <button className="btn s plain" disabled={busy} onClick={() => access(open, { days: 0 }, "Obuna to‘xtatildi")}>To‘xtatish</button>}</div>
+          <button className="btn soft" disabled={busy} onClick={() => access(open, { allowed: false }, "Ruxsat olib qo‘yildi")}>Ilovaga ruxsatni olib qo‘yish</button>
+          <p className="muted small">Ruxsat olinsa, darslar yopiladi. Ballari va natijalari saqlanadi.</p>
         </>}
         {open.id !== home.user.id && <button className="btn plain" disabled={busy} onClick={() => toggle(open)}>{open.role === "admin" ? "O‘qituvchi huquqini olish" : "O‘qituvchi qilish"}</button>}
         {open.role !== "admin" && <p className="muted small">O‘qituvchi barcha darslarni tahrirlay oladi va vazifalarni tekshiradi.</p>}
@@ -218,6 +244,7 @@ function Bot() {
         : "Ulasangiz, bot /start yozganlarga salomlashib, ilova tugmasini yuboradi va chat pastida \"Darslar\" tugmasi chiqadi."}</p>
       {!data.other && <><h3>Bot o‘zi yuboradigan xabarlar</h3>
         <ul className="muted" style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
+          <li>Sizga: yangi odam ilovaga ruxsat so‘rasa (javobni botning o‘zida berasiz)</li>
           <li>Sizga: o‘quvchi vazifa topshirsa yoki to‘lov cheki yuborsa</li>
           <li>O‘quvchilarga: yangi dars chiqsa yoki darsga yangi vazifa qo‘shilsa (saqlashdan oldin o‘chirib qo‘yish mumkin)</li>
           <li>O‘quvchiga: vazifasi yoki cheki tekshirilsa</li>

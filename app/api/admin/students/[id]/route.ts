@@ -5,5 +5,5 @@ import { adminRoute, required } from "@/lib/route";
 export const PATCH = adminRoute(async ({ req, user, params }) => {
   if (params.id === user.id) throw new HttpError(400, "O‘z huquqingizni o‘zgartira olmaysiz.");
   const role = (await req.json()).role === "admin" ? "admin" : "student";
-  await db()`update users set role = ${role} where id = ${required(params.id, "Id")}`;
+  await db()`update users set role = ${role}, entry = 'approved' where id = ${required(params.id, "Id")}`;
 });
