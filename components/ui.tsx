@@ -154,9 +154,9 @@ export function Banner({ title, arabic, text, tone = "blue", scene, glyph, child
   );
 }
 
-/** Burchagida belgisi bor raqamli kartochka. */
-export function Stat({ icon, value, label }: { icon: IconName; value: React.ReactNode; label: string }) {
-  return <div className="card stat"><span className="notch"><Icon name={icon} /></span><b>{value}</b><span className="small">{label}</span></div>;
+/** Burchagida belgisi bor raqamli kartochka. Uzun raqam (--n: belgilar soni) kartochkaga sig‘adigan qilib kichrayadi. */
+export function Stat({ icon, value, label }: { icon: IconName; value: string | number; label: string }) {
+  return <div className="card stat"><span className="notch"><Icon name={icon} /></span><b style={{ "--n": String(value).length } as React.CSSProperties}>{value}</b><span className="small">{label}</span></div>;
 }
 
 export function Loading({ error, retry }: { error?: string; retry?: () => void }) {
