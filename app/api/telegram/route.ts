@@ -1,11 +1,25 @@
 import { webhookSecret } from "@/lib/auth";
 import { appUrl, telegram } from "@/lib/bot";
 import { db } from "@/lib/db";
+import { answerEntry } from "@/lib/entry";
 
-// Botga /start yozilganda salomlashadi va ilova tugmasini yuboradi.
+// Botga /start yozilganda salomlashadi va ilova tugmasini yuboradi. O‘qituvchi ruxsat so‘rovi tugmasini bossa, bajaradi.
 export async function POST(req: Request) {
   if (req.headers.get("x-telegram-bot-api-secret-token") !== webhookSecret()) return new Response(null, { status: 401 });
   const update = await req.json();
+  const press = update.callback_query;
+  if (press) {
+    try {
+      const answer = await answerEntry(String(press.from.id), String(press.data ?? ""));
+      if (answer?.done && press.message) await telegram("editMessageText", {
+        chat_id: press.message.chat.id, message_id: press.message.message_id, text: answer.text,
+      }).catch((e) => console.warn(e.message)); // tugma ikki marta bosilsa, matn o‘zgarmagani uchun xato qaytadi
+      await telegram("answerCallbackQuery", { callback_query_id: press.id, ...(answer && !answer.done && { text: answer.text }) });
+    } catch (e) {
+      console.error(e);
+    }
+    return Response.json({ ok: true });
+  }
   const message = update.message;
   if (message?.chat?.type === "private" && message.text?.startsWith("/start")) {
     // t.me/bot?start=KOD havolasi (do‘st yoki guruh taklifi): kod ilova manziliga qo‘shib yuboriladi.

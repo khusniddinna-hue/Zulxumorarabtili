@@ -36,6 +36,7 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 - `components/`: ekranlar. `App.tsx` navigatsiya, `tabs.tsx` pastki menyu, `Admin.tsx` va `Editor.tsx` o'qituvchi qismi.
 - Kompyuter ko'rinishi: 960px dan keng oynada (`app/globals.css` oxiridagi `@media`). `.desk` faqat kompyuterda, `.phone` faqat telefonda. Har bir yangi ekranni ikkala ko'rinishda tekshiring.
 - Mashqlar: `Practice.tsx` (to'rt turi, tinglash savollari), `Speaking.tsx` (talaffuz: yozuv telefondan chiqmaydi), `Writing.tsx` (barmoq bilan yozish). Savollarni `lib/drills.ts` tuzadi, yozilgan shaklni `lib/trace.ts` tekshiradi: chegaralarini o'zgartirsangiz, 28 harfning hammasi o'ziga mos kelishini va nuqtasi boshqa harf rad etilishini qayta sinang.
+- Ilovaga kirish ruxsati: `users.entry` (`new`, `pending`, `approved`, `denied`), uni faqat `lib/entry.ts` va rol almashtirish o'zgartiradi. Yangi odam `Gate.tsx` ekranida ruxsat so'raydi, o'qituvchi botdagi tugma (`callback_query`) yoki Boshqaruv, O'quvchi bo'limida javob beradi. `userRoute` ruxsatsizga 403 va `entry` qaytaradi; `guestRoute` faqat `/api/entry` uchun, boshqa yo'lda ishlatmang. O'quvchilarni sanaydigan yoki ularga xabar yuboradigan so'rovlarga `entry = 'approved'` shartini qo'shing.
 - Darsga ruxsat faqat `lib/access.ts` da hal qilinadi va `assertLesson` (`lib/lessons.ts`) orqali tekshiriladi: guruh bo'limi (`units.group_id`) va pullik rejim. Dars yoki so'z beradigan har bir yangi yo'l shundan foydalansin.
 - Pullik rejim: `settings.paid`, standart holatda o'chiq. Uni egasi Boshqaruv, To'lov, Sozlash bo'limida yoqadi, **kod yoki SQL bilan yoqmang**. Obuna muddati `users.paid_until`, uni faqat `lib/payments.ts` dagi `settle` / `refund` va o'qituvchining "To'xtatish" tugmasi o'zgartiradi. Vercel'ning bepul tarifi notijorat uchun: pul yig'ishdan oldin Pro kerak.
 - `/api/click` va `/api/payme` ga to'lov tizimlarining o'zi murojaat qiladi (`userRoute` emas, o'z imzosi bor). Ular haqiqiy tizimda hali sinalmagan: shartnomadan keyin avval sinov muhitida tekshiring.
@@ -58,7 +59,7 @@ Tartib (`lib/speech.ts`): o'qituvchi yozgan ovoz (`audios` jadvali, kalit matnni
 
 `lib/bot.ts`: `notify` bitta odamga, `broadcast` ko'pchilikka (`bot_log` bir xabarni bir odamga ikki marta yubormaydi). Tugma manzili `/?open=...`, uni `App.tsx` dagi `startRoute` ochadi: `lesson-ID`, `homework-ID`, `homework` (tekshirish), `review`, `pay`, `payments`.
 
-- O'qituvchilarga: vazifa yoki to'lov cheki kelsa.
+- O'qituvchilarga: vazifa yoki to'lov cheki kelsa, yangi odam ruxsat so'rasa (ikki tugma bilan).
 - O'quvchilarga: dars birinchi marta e'lon qilinsa (`lessons.announced`) va chiqqan darsning vazifasi o'zgarsa. Kimga borishini `audience` (`lib/access.ts`) hal qiladi.
 - O'quvchiga: vazifasi yoki cheki tekshirilsa, taklif qilgan do'sti birinchi darsini tugatsa.
 - Kunlik eslatma: `app/api/cron/daily`, vaqti `vercel.json` da (UTC). Hobby tarifida Vercel uni belgilangan soatning istalgan daqiqasida chaqiradi. Vercel "Cron Jobs" o'rniga "Schedules" ni tavsiya qiladi, u 2026-yil dekabrda hali beta edi.

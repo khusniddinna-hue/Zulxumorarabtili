@@ -56,7 +56,7 @@ export function GroupScreen({ id }: { id: number }) {
     <>
       <Header title={g.title}><button className="icon-btn" aria-label="Guruhni tahrirlash" onClick={() => setTitle(g.title)}><Icon name="pen" /></button></Header>
       {g.link && <section className="card col"><h2>O‘quvchi qo‘shish</h2>
-        <p className="muted small">Shu havolani guruhga yuboring. Kim ochib, botni ishga tushirsa, o‘zi guruhga qo‘shiladi. Botni avval "Bot" bo‘limida ulagan bo‘lishingiz kerak.</p>
+        <p className="muted small">Shu havolani guruhga yuboring. Kim shu havola orqali kirib ruxsat so‘rasa, siz ruxsat berganingizdan keyin guruhda ko‘rinadi. Botni avval "Bot" bo‘limida ulagan bo‘lishingiz kerak.</p>
         <div className="row"><button className="btn" onClick={() => share(g.link!, `"${g.title}" guruhiga qo‘shiling`)}><Icon name="share" size={20} />Yuborish</button>
           <button className="btn plain s" style={{ minHeight: 50 }} onClick={() => copy(g.link!).then((ok) => toast(ok ? "Havola nusxalandi" : "Nusxalab bo‘lmadi"))}>Nusxalash</button></div></section>}
       <Segmented value={part} onChange={setPart} options={[["members", `O‘quvchi (${g.members.length})`], ["rank", "Reyting"], ["homework", "Vazifa"]]} />

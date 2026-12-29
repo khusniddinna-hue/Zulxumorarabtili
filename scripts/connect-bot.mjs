@@ -36,7 +36,7 @@ const hook = `https://${host}/api/telegram`;
 if (info.result?.url && info.result.url !== hook) stop(`@${me.result.username} boshqa ilovaga ulangan. Bu ilova uchun BotFather'da yangi bot oching.`);
 
 const done = [
-  await telegram("setWebhook", { url: hook, secret_token: createHmac("sha256", token).update("webhook").digest("hex"), allowed_updates: ["message"] }),
+  await telegram("setWebhook", { url: hook, secret_token: createHmac("sha256", token).update("webhook").digest("hex"), allowed_updates: ["message", "callback_query"] }),
   await telegram("setChatMenuButton", { menu_button: { type: "web_app", text: "Darslar", web_app: { url: `https://${host}` } } }),
 ];
 const failed = done.filter((r) => !r.ok).map((r) => r.description).join(" ");

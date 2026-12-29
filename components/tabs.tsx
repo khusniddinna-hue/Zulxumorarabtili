@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, useApi } from "@/lib/client";
-import { supports, tg } from "@/lib/telegram";
+import { allowBot } from "@/lib/telegram";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
 import { Certificates, Invite, Subscription } from "./Extras";
 import { Icon, Lattice } from "./icons";
@@ -208,8 +208,7 @@ export function ProfileTab() {
   const { busy, run } = useAction();
   const toggle = () => run(async () => {
     const notify = !user.notify;
-    // Bot orqali emas, havola orqali kirganlarga bot yoza olishi uchun Telegram ruxsati kerak
-    if (notify && supports("6.9")) await new Promise<void>((done) => tg()!.requestWriteAccess(() => done()));
+    if (notify) await allowBot();
     await api("me", { method: "PATCH", body: { notify } });
     await refresh();
   });

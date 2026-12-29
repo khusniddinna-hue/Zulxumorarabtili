@@ -9,8 +9,8 @@ export const GET = userRoute(async ({ req, user }) => {
   const members = group ? sql`and u.group_id = ${group}` : sql``;
   const all = params.get("period") === "all";
   const scores = all
-    ? sql`select u.id, u.xp from users u where u.role = 'student' and u.xp > 0 ${members}`
-    : sql`select u.id, sum(x.amount)::int as xp from xp_log x join users u on u.id = x.user_id and u.role = 'student' ${members}
+    ? sql`select u.id, u.xp from users u where u.role = 'student' and u.entry = 'approved' and u.xp > 0 ${members}`
+    : sql`select u.id, sum(x.amount)::int as xp from xp_log x join users u on u.id = x.user_id and u.role = 'student' and u.entry = 'approved' ${members}
           where x.created_at >= date_trunc('week', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent' group by u.id`;
   const rows = await sql`
     with ranked as (select id, xp, rank() over (order by xp desc)::int as place from (${scores}) s)

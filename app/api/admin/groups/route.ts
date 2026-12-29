@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { adminRoute, required } from "@/lib/route";
 
 export const GET = adminRoute(() => db()`
-  select g.id, g.title, (select count(*)::int from users u where u.group_id = g.id and u.role = 'student') as members,
+  select g.id, g.title, (select count(*)::int from users u where u.group_id = g.id and u.role = 'student' and u.entry = 'approved') as members,
     (select count(*)::int from units n where n.group_id = g.id) as units
   from groups g order by g.created_at, g.id`);
 

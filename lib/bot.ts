@@ -25,14 +25,15 @@ export const appUrl = () =>
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** `go`: tugma ilovaning qaysi sahifasini ochadi (components/App.tsx dagi startRoute). */
-type Link = { button?: string; go?: string };
+type Link = { button?: string; go?: string; /** Ilova tugmasi o‘rniga: bosilganda botga xabar beradigan tugmalar. */ choices?: Choice[] };
+export type Choice = { text: string; callback_data: string };
 
 /** Hech qachon xato bermaydi: o‘quvchi botni ochmagan yoki bloklagan bo‘lsa, unga boshqa ommaviy xabar yuborilmaydi. */
-export async function notify(chatId: string, text: string, { button = "Ilovani ochish", go }: Link = {}) {
+export async function notify(chatId: string, text: string, { button = "Ilovani ochish", go, choices }: Link = {}) {
   const url = appUrl() && `${appUrl()}/${go ? `?open=${go}` : ""}`;
   const send = () => telegram("sendMessage", {
     chat_id: chatId, text,
-    ...(url && { reply_markup: { inline_keyboard: [[{ text: button, web_app: { url } }]] } }),
+    ...(choices ? choices.length > 0 && { reply_markup: { inline_keyboard: [choices] } } : url && { reply_markup: { inline_keyboard: [[{ text: button, web_app: { url } }]] } }),
   });
   try {
     await send().catch(async (e) => {
@@ -65,8 +66,11 @@ export async function broadcast(ref: string, list: ({ id: string; text: string }
   return sent;
 }
 
-/** Yangi vazifa haqida o‘qituvchilarga (xabarni o‘chirib qo‘yganlardan tashqari). */
-export async function notifyTeachers(text: string) {
+/** Botga yoziladigan va bosiladigan narsalar (scripts/connect-bot.mjs da ham shu ro‘yxat). */
+export const UPDATES = ["message", "callback_query"];
+
+/** Yangi vazifa yoki ruxsat so‘rovi haqida o‘qituvchilarga (xabarni o‘chirib qo‘yganlardan tashqari). */
+export async function notifyTeachers(text: string, link: Link = { button: "Vazifani tekshirish", go: "homework" }) {
   const teachers = await db()<{ id: string }[]>`select id::text from users where role = 'admin' and notify and not bot_blocked`;
-  await Promise.all(teachers.map((t) => notify(t.id, text, { button: "Vazifani tekshirish", go: "homework" })));
+  await Promise.all(teachers.map((t) => notify(t.id, text, link)));
 }
