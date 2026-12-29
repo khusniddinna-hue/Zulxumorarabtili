@@ -4,9 +4,9 @@ import { api, useApi } from "@/lib/client";
 import { allowBot } from "@/lib/telegram";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
 import { Certificates, Invite, Subscription } from "./Extras";
-import { Icon, Lattice } from "./icons";
+import { Icon } from "./icons";
 import { PracticeTiles } from "./Practice";
-import { Ar, Avatar, dayText, Empty, FullscreenButton, homeworkTag, Loading, Mixed, Segmented, Star, useAction, useApp } from "./ui";
+import { Ar, Avatar, Banner, dayText, Empty, FullscreenButton, homeworkTag, Loading, Mixed, Segmented, Star, Stat, useAction, useApp } from "./ui";
 
 const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 
@@ -18,33 +18,22 @@ export function HomeTab() {
   const left = home.paid && home.user.role !== "admin" && home.user.paid_until ? (new Date(home.user.paid_until).getTime() - Date.now()) / 864e5 : Infinity;
   return (
     <>
-      <div className="hero">
-        <Lattice />
+      <header className="greet">
+        <Avatar user={home.user} size={56} />
+        <div className="grow"><h1 className="clip">Salom, {home.user.first_name}!</h1><p className="muted small num">{lessons.length} ta darsdan {lessons.filter((l) => l.completed).length} tasi tugadi</p></div>
         <FullscreenButton />
-        <span className="ar welcome" lang="ar" dir="rtl">أَهْلًا وَسَهْلًا</span>
-        <h1 style={{ position: "relative" }}>Salom, {home.user.first_name}!</h1>
-        <div className="hero-stats num">
-          <span><Icon name="flame" size={20} />{home.user.streak} kun ketma-ket</span>
-          <span><Icon name="star" size={20} />{home.user.xp} ball</span>
-        </div>
-      </div>
+      </header>
+      {current ? (
+        <Banner arabic="أَهْلًا وَسَهْلًا" title={current.title} text={<Mixed>{current.summary}</Mixed>} scene="lesson" glyph={current.arabic || "ض"}>
+          <button className="btn go" onClick={() => push({ name: "lesson", id: current.id })}>{current.locked ? "Obuna bilan ochish" : current.viewed ? "Davom etish" : "Darsni boshlash"}<Icon name="arrow" size={22} /></button>
+        </Banner>
+      ) : (
+        <Banner arabic="أَهْلًا وَسَهْلًا" title={lessons.length ? "Barcha darslar tugadi" : "Darslar tayyorlanmoqda"} scene="lesson" glyph={lessons.length ? "✓" : "ض"}
+          text={lessons.length ? "Yangi dars chiqquncha so‘zlarni takrorlab turing." : "Tez orada birinchi dars shu yerda paydo bo‘ladi."} />
+      )}
 
       <div className="home-side">
-        {current ? (
-          <section className="card col next">
-            <div className="row">
-              <Star size={72}>{current.arabic || "ض"}</Star>
-              <div className="grow"><h2>{current.title}</h2><p className="muted small">{current.summary}</p></div>
-            </div>
-            <button className="btn" onClick={() => push({ name: "lesson", id: current.id })}>{current.locked ? "Obuna bilan ochish" : current.viewed ? "Davom etish" : "Darsni boshlash"}</button>
-          </section>
-        ) : (
-          <section className="card row next">
-            <Star size={64} sealed>✓</Star>
-            <div className="grow"><h2>{lessons.length ? "Barcha darslar tugadi" : "Darslar tayyorlanmoqda"}</h2>
-              <p className="muted small">{lessons.length ? "Yangi dars chiqquncha so‘zlarni takrorlab turing." : "Tez orada birinchi dars shu yerda paydo bo‘ladi."}</p></div>
-          </section>
-        )}
+        <div className="stats num"><Stat icon="star" value={home.user.xp} label="Jami ball" /><Stat icon="flame" value={home.user.streak} label="Ketma-ket kun" /></div>
 
         {left <= 3 && (
           <button className="card row" onClick={() => push({ name: "pay" })}>
@@ -54,10 +43,13 @@ export function HomeTab() {
           </button>
         )}
 
-        <section className="card week" aria-label="Shu haftadagi ballar">
-          {DAYS.map((d, i) => (
-            <div key={d} className={`${home.week[i] ? "on" : ""}${i === today ? " today" : ""}`}>{d}<i className="num">{home.week[i] || (i <= today ? "0" : "")}</i></div>
-          ))}
+        <section className="card col" aria-label="Shu haftadagi ballar">
+          <div className="row"><h2 className="grow">Shu hafta</h2><b className="num">{home.week.reduce((a, b) => a + b, 0)} ball</b></div>
+          <div className="week num">
+            {DAYS.map((d, i) => (
+              <div key={d} className={`${home.week[i] ? "on" : ""}${i === today ? " today" : ""}`}><i style={{ "--h": (home.week[i] || 0) / Math.max(...home.week, 1) } as React.CSSProperties}>{home.week[i] || (i <= today ? "0" : "")}</i>{d}</div>
+            ))}
+          </div>
         </section>
 
         {home.due > 0 && (
@@ -106,13 +98,9 @@ export function WordsTab() {
   const lessons = home.units.flatMap((u) => u.lessons).filter((l) => l.words > 0 && l.published);
   return (
     <>
-      <h1>So‘zlar</h1>
-      <section className="card col">
-        <div className="row"><Star size={64} sealed={!home.due}>{home.due ? "ك" : "✓"}</Star>
-          <div className="grow"><h2>{home.due ? `${home.due} ta so‘z kutmoqda` : "Bugungi takrorlash tugadi"}</h2>
-            <p className="muted small">{home.due ? "Bilgan so‘zlaringiz kamroq, qiynalganlaringiz ko‘proq so‘raladi." : "Yangi dars o‘tsangiz, uning so‘zlari shu yerga qo‘shiladi."}</p></div></div>
-        {home.due > 0 && <button className="btn" onClick={() => push({ name: "deck" })}>Takrorlashni boshlash</button>}
-      </section>
+      <Banner tone="gold" scene="cards" title="So‘zlar" text={<><b>{home.due ? `${home.due} ta so‘z kutmoqda` : "Bugungi takrorlash tugadi"}</b><br />{home.due ? "Qiynalganlaringiz ko‘proq so‘raladi." : "Yangi dars o‘tsangiz, uning so‘zlari shu yerga qo‘shiladi."}</>}>
+        {home.due > 0 && <button className="btn go" onClick={() => push({ name: "deck" })}>Takrorlashni boshlash<Icon name="arrow" size={22} /></button>}
+      </Banner>
       <h2 style={{ padding: "8px 4px 0" }}>Mashqlar</h2>
       <PracticeTiles />
       <h2 style={{ padding: "8px 4px 0" }}>Darslar bo‘yicha</h2>
@@ -137,9 +125,10 @@ export function HomeworkTab() {
   if (!data) return <><h1>Vazifalar</h1><Loading error={error} retry={reload} /></>;
   const order = { revise: 0, none: 1, pending: 2, accepted: 3 };
   const rows = data.filter((r) => r.viewed || r.status).sort((a, b) => order[a.status ?? "none"] - order[b.status ?? "none"]);
+  const left = rows.filter((r) => !r.status || r.status === "revise").length;
   return (
     <>
-      <h1>Vazifalar</h1>
+      <Banner tone="jade" scene="pen" title="Vazifalar" text={left ? `${left} ta vazifa sizni kutmoqda` : rows.length ? "Hammasini topshirgansiz" : "Yozing, rasmga oling va yuboring"} />
       {!rows.length && <Empty glyph="ق" title="Hozircha vazifa yo‘q" text="Birinchi darsni tugating, uning vazifasi shu yerda chiqadi." />}
       {rows.length > 0 && <div className="list cards">
         {rows.map((r) => (
@@ -169,10 +158,11 @@ export function RankTab() {
   const [scope, setScope] = useState<"group" | "all">(home.group && home.user.role !== "admin" ? "group" : "all");
   const { data, error, reload } = useApi<RankRow[]>(`leaderboard?period=${period}${scope === "group" ? "&group" : ""}`);
   const name = (r: RankRow) => `${r.first_name} ${r.last_name}`.trim();
+  const mine = data?.find((r) => r.me);
   const podium = data && data.length >= 3 ? [data[1], data[0], data[2]] : [];
   return (
     <>
-      <h1>Reyting</h1>
+      <Banner scene="cup" title="Reyting" text={mine ? `Siz ${mine.place}-o‘rindasiz` : "Ball to‘plang va yuqoriga chiqing"} />
       <Segmented value={period} options={[["week", "Shu hafta"], ["all", "Umumiy"]]} onChange={setPeriod} />
       {home.group && home.user.role !== "admin" && <Segmented value={scope} options={[["group", home.group], ["all", "Hamma o‘quvchilar"]]} onChange={setScope} />}
       {!data && <Loading error={error} retry={reload} />}
@@ -222,10 +212,10 @@ export function ProfileTab() {
           <p className="muted">{user.role === "admin" ? "O‘qituvchi" : user.username ? `@${user.username}` : "O‘quvchi"}</p></div></div>
       <Subscription />
       <div className="stats num">
-        <div className="card"><b>{user.xp}</b><span className="muted small">Jami ball</span></div>
-        <div className="card"><b>{done.length}/{lessons.length}</b><span className="muted small">Tugatilgan dars</span></div>
-        <div className="card"><b>{user.streak}</b><span className="muted small">Ketma-ket kun</span></div>
-        <div className="card"><b>{user.best_streak}</b><span className="muted small">Eng uzun ketma-ketlik</span></div>
+        <Stat icon="star" value={user.xp} label="Jami ball" />
+        <Stat icon="book" value={`${done.length}/${lessons.length}`} label="Tugatilgan dars" />
+        <Stat icon="flame" value={user.streak} label="Ketma-ket kun" />
+        <Stat icon="trophy" value={user.best_streak} label="Rekord, kun" />
       </div>
       <div className="duo">
         <section className="card col">

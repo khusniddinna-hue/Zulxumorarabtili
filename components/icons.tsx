@@ -8,6 +8,7 @@ const paths = {
   back: "M14.5 5l-7 7 7 7", next: "M9.5 5l7 7-7 7", up: "M6 14.5l6-6 6 6", down: "M6 9.5l6 6 6-6",
   check: "M5 12.5l4.5 4.5L19 7.5", x: "M6.5 6.5l11 11M17.5 6.5l-11 11", plus: "M12 5v14M5 12h14",
   flame: "M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-5 .3 1.5 1 2.3 1.8 2.5C10 8.5 10.5 5.5 12 3z",
+  arrow: "M5 12h14M13 6l6 6-6 6",
   star: "M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z",
   mic: "M12 4a2.5 2.5 0 0 0-2.5 2.5v5a2.5 2.5 0 0 0 5 0v-5A2.5 2.5 0 0 0 12 4zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3",
   image: "M5 5h14v14H5zM5 16l4-4 3.5 3.5L15 13l4 4M9.5 9.5h.01", stop: "M8 8h8v8H8z",
@@ -27,21 +28,12 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   );
 }
 
-const star = (cx: number, cy: number, r: number, turn = 0) =>
+/** Sakkiz qirrali yulduz (khatam) chizig‘i */
+export const khatam = (cx: number, cy: number, r: number, turn = 0) =>
   Array.from({ length: 16 }, (_, i) => {
     const a = (Math.PI * i) / 8 + turn, d = i % 2 ? r * 0.7654 : r;
     return `${i ? "L" : "M"}${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`;
   }).join("") + "z";
-
-/** Salomlashuv qismidagi katta yulduz: ichma-ich tekis rangli sakkiz qirrali yulduzlar. */
-export function Lattice() {
-  return (
-    <svg className="lattice" viewBox="0 0 200 200" aria-hidden>
-      <path className="a" d={star(100, 100, 98)} /><path className="b" d={star(100, 100, 66, Math.PI / 8)} />
-      <path className="a" d={star(100, 100, 44)} /><path className="c" d={star(100, 100, 17, Math.PI / 8)} />
-    </svg>
-  );
-}
 
 /** Mehrob: kartochka ramkasi */
 export function Arch() {

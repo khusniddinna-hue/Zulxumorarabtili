@@ -6,7 +6,7 @@ import type { Submission, Unit, User, VoiceLesson } from "@/lib/types";
 import AdminGroups, { type Group } from "./AdminGroups";
 import AdminPay from "./AdminPay";
 import { Icon } from "./icons";
-import { Avatar, dateText, dayText, Empty, Files, Header, Loading, Mixed, Segmented, Sheet, Star, useAction, useApp } from "./ui";
+import { Avatar, dateText, dayText, Empty, Files, Header, Loading, Mixed, Segmented, Sheet, Star, Stat, useAction, useApp } from "./ui";
 
 type AdminTab = "homework" | "lessons" | "students" | "groups" | "pay" | "bot";
 type Overview = { students: number; requests: number; active: number; pending: number; payments: number; completions: number };
@@ -19,8 +19,8 @@ export default function Admin({ initial }: { initial?: AdminTab }) {
     <>
       <Header title="Boshqaruv" />
       <div className="stats num">
-        <div className="card"><b>{data?.students ?? "–"}</b><span className="muted small">O‘quvchi</span></div>
-        <div className="card"><b>{data?.active ?? "–"}</b><span className="muted small">Shu hafta kirgan</span></div>
+        <Stat icon="user" value={data?.students ?? "–"} label="O‘quvchi" />
+        <Stat icon="flame" value={data?.active ?? "–"} label="Shu hafta kirgan" />
       </div>
       <Segmented value={tab} onChange={(t) => { lastTab = t; setTab(t); }}
         options={[["homework", data?.pending ? `Vazifa (${data.pending})` : "Vazifa"], ["lessons", "Darslar"], ["students", data?.requests ? `O‘quvchi (${data.requests})` : "O‘quvchi"], ["groups", "Guruhlar"], ["pay", data?.payments ? `To‘lov (${data.payments})` : "To‘lov"], ["bot", "Bot"]]} />

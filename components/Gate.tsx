@@ -4,7 +4,7 @@ import { APP_GLYPH, APP_NAME } from "@/lib/brand";
 import { api } from "@/lib/client";
 import { allowBot, haptic, inviteCode } from "@/lib/telegram";
 import type { Entry } from "@/lib/types";
-import { Star } from "./ui";
+import { Scene } from "./Art";
 
 const TEXT: Record<Entry, string> = {
   new: "Darslar o‘qituvchi ruxsat bergan o‘quvchilar uchun ochiq. Ruxsat so‘rang, o‘qituvchi javob bersa, bot sizga xabar yuboradi.",
@@ -34,11 +34,10 @@ export default function Gate({ entry, reload }: { entry: Entry; reload(): Promis
     } catch (e) { haptic.error(); setError((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <main className="screen"><div className="empty">
-      <Star size={104} sealed>{APP_GLYPH}</Star>
-      <h1 style={{ color: "var(--ink)" }}>{entry === "pending" ? "Javob kutilmoqda" : entry === "denied" ? "Ruxsat yo‘q" : APP_NAME}</h1>
-      <p style={{ maxWidth: 420 }}>{TEXT[entry]}</p>
-      {entry === "new" && <button className="btn" style={{ maxWidth: 320 }} disabled={busy} onClick={ask}>Ruxsat so‘rash</button>}
+    <main className="gate"><Scene kind="lesson" glyph={APP_GLYPH} /><div className="card">
+      <h1>{entry === "pending" ? "Javob kutilmoqda" : entry === "denied" ? "Ruxsat yo‘q" : APP_NAME}</h1>
+      <p className="muted">{TEXT[entry]}</p>
+      {entry === "new" && <button className="btn" disabled={busy} onClick={ask}>Ruxsat so‘rash</button>}
       {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
     </div></main>
   );
