@@ -5,6 +5,7 @@ import { api } from "@/lib/client";
 import { allowBot, haptic, inviteCode } from "@/lib/telegram";
 import type { Entry } from "@/lib/types";
 import { Scene } from "./Art";
+import { Calligraphy } from "./Calligraphy";
 
 const TEXT: Record<Entry, string> = {
   new: "Darslar o‘qituvchi ruxsat bergan o‘quvchilar uchun ochiq. Ruxsat so‘rang, o‘qituvchi javob bersa, bot sizga xabar yuboradi.",
@@ -34,7 +35,7 @@ export default function Gate({ entry, reload }: { entry: Entry; reload(): Promis
     } catch (e) { haptic.error(); setError((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <main className="gate"><Scene kind="lesson" glyph={APP_GLYPH} /><div className="card">
+    <main className="gate"><Calligraphy word="welcome" /><Scene kind="lesson" glyph={APP_GLYPH} /><div className="card">
       <h1>{entry === "pending" ? "Javob kutilmoqda" : entry === "denied" ? "Ruxsat yo‘q" : APP_NAME}</h1>
       <p className="muted">{TEXT[entry]}</p>
       {entry === "new" && <button className="btn" disabled={busy} onClick={ask}>Ruxsat so‘rash</button>}

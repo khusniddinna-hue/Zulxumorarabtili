@@ -4,6 +4,7 @@ import { speak } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
 import { Scene, type SceneKind } from "./Art";
+import { Calligraphy } from "./Calligraphy";
 import { Icon, Lattice, type IconName } from "./icons";
 import { Ink } from "./Ink";
 
@@ -142,13 +143,13 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 }
 
 /** Sahifa boshidagi rasmli katta kartochka. */
-export function Banner({ title, arabic, text, tone = "blue", scene, glyph, children }: {
-  title: string; arabic?: string; text?: React.ReactNode; tone?: "blue" | "gold" | "jade"; scene: SceneKind; glyph?: string; children?: React.ReactNode;
+export function Banner({ title, welcome, text, tone = "blue", scene, glyph, children }: {
+  title: string; welcome?: boolean; text?: React.ReactNode; tone?: "blue" | "gold" | "jade"; scene: SceneKind; glyph?: string; children?: React.ReactNode;
 }) {
   return (
     <section className={`banner ${tone}`}>
       <Lattice /><Scene kind={scene} glyph={glyph} />
-      <div className="banner-text">{arabic && <span className="ar welcome" lang="ar" dir="rtl">{arabic}</span>}<h1>{title}</h1>{text && <p>{text}</p>}</div>
+      <div className="banner-text">{welcome && <Calligraphy word="welcome" />}<h1>{title}</h1>{text && <p>{text}</p>}</div>
       {children}
     </section>
   );

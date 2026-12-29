@@ -4,6 +4,7 @@ import { api, useApi } from "@/lib/client";
 import { isArabic } from "@/lib/arabic";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Question, Reward } from "@/lib/types";
+import { Calligraphy } from "./Calligraphy";
 import { Icon } from "./icons";
 import { Ar, Header, Loading, Mixed, Star, useApp, useKeys } from "./ui";
 
@@ -43,6 +44,7 @@ export default function Quiz({ lesson }: { lesson: number }) {
       <><Header title="Natija" />
         <div className="result">
           <span className={passed ? "stamp" : ""}><Star size={132} sealed={passed}>{passed ? "✓" : "↻"}</Star></span>
+          {passed && <Calligraphy word="bravo" />}
           <h1>{passed ? (result.completed ? "Dars yakunlandi, yulduz sizniki!" : "Zo‘r natija!") : "Yana bir urinib ko‘ring"}</h1>
           <p className="muted num">{result.total} tadan {result.right} tasi to‘g‘ri ({result.percent}%){result.xp > 0 && `, +${result.xp} ball`}</p>
           {!passed && <p className="muted">Darsni yakunlash uchun 70% kerak. So‘zlarni bir takrorlab oling.</p>}

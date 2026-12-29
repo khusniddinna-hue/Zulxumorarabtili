@@ -5,6 +5,7 @@ import { listenRound, shuffle, soundRound, type Choice } from "@/lib/drills";
 import { canSpeak, hush, setTeacherAudio, speak } from "@/lib/speech";
 import { haptic } from "@/lib/telegram";
 import type { PracticeData, PracticeKind, PracticeWord, Reward } from "@/lib/types";
+import { Calligraphy } from "./Calligraphy";
 import { Icon } from "./icons";
 import Speaking from "./Speaking";
 import { Ar, Empty, Header, Loading, Mixed, Star, useApp, useKeys } from "./ui";
@@ -88,6 +89,7 @@ export default function Practice({ kind, lesson, word }: { kind: PracticeKind; l
       <><Header title={title} />
         <div className="result">
           <span className={passed ? "stamp" : ""}><Star size={120} sealed={passed}>{passed ? "✓" : "↻"}</Star></span>
+          {passed && <Calligraphy word="bravo" />}
           <h1>{passed ? "Barakalla!" : "Yana bir urinib ko‘ring"}</h1>
           <p className="muted num">{text}{xp > 0 && `, +${xp} ball`}</p>
         </div>

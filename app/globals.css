@@ -112,7 +112,14 @@ button.item:active { background: var(--sunken); }
 .banner.gold .lattice { color: #7a5200; }
 .banner-text { position: relative; width: 54%; min-height: 128px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .banner-text p { font-size: 15px; line-height: 1.4; }
-.banner .welcome { font-size: 25px; line-height: 1.5; color: var(--gold); align-self: flex-start; }
+.calligraphy { display: block; height: auto; max-width: 100%; }
+.banner .calligraphy { width: 148px; color: var(--gold); }
+.gate .calligraphy { width: min(250px, 66%); color: var(--gold); position: relative; }
+.result .calligraphy { width: 176px; color: var(--main-ink); margin: 6px 0 2px; }
+.wisdom { position: relative; overflow: hidden; margin: 14px 0 0; padding: 30px 20px 24px; border-radius: 34px; background: var(--nav); display: flex; flex-direction: column; align-items: center; gap: 14px; color: #fff; font-weight: 600; }
+.wisdom .calligraphy { width: min(240px, 70%); color: var(--gold); position: relative; }
+.wisdom .lattice { opacity: .2; mask-image: radial-gradient(closest-side, transparent 45%, #000); -webkit-mask-image: radial-gradient(closest-side, transparent 45%, #000); }
+.wisdom figcaption { position: relative; font-size: 15px; }
 .banner .ar.in { line-height: .9; }
 .banner .scene { position: absolute; right: 2px; top: 8px; width: 43%; max-width: 230px; height: auto; }
 .btn.go { position: relative; justify-content: space-between; background: #fff; color: #14213d; padding: 0 6px 0 22px; }
@@ -326,6 +333,7 @@ audio { width: 100%; height: 42px; }
   .greet, .t-home > .banner { grid-column: 1 / -1; }
   .banner { padding: 32px 36px; }
   .banner .scene { right: 48px; }
+  .banner .calligraphy { width: 176px; }
   .home-side .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
   .home-main { display: flex; flex-direction: column; gap: 20px; grid-area: 3 / 1; min-width: 0; }
   .home-side { display: flex; flex-direction: column; gap: 16px; grid-area: 3 / 2; position: sticky; top: var(--edge); align-self: start; }

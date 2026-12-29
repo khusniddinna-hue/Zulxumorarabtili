@@ -4,6 +4,7 @@ import { api } from "@/lib/client";
 import { setTeacherAudio, speak } from "@/lib/speech";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
+import { Calligraphy } from "./Calligraphy";
 import { Arch, Icon } from "./icons";
 import { Ar, Empty, Header, Loading, Sound, Star, useApp, useKeys } from "./ui";
 
@@ -38,6 +39,7 @@ export default function Deck({ lesson }: { lesson?: number }) {
       <><Header title="Kartochkalar" />
         <div className="result">
           <span className="stamp"><Star size={120} sealed>✓</Star></span>
+          <Calligraphy word="bravo" />
           <h1>{total} ta so‘z takrorlandi</h1>
           <p className="muted">{missed.size ? `${missed.size} tasi qiyin bo‘ldi, ularni tezroq qayta so‘raymiz.` : "Hammasini birinchi urinishda bildingiz!"}{xp > 0 && ` +${xp} ball.`}</p>
         </div>

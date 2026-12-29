@@ -4,8 +4,9 @@ import { api, useApi } from "@/lib/client";
 import { allowBot } from "@/lib/telegram";
 import { savedTheme, saveTheme } from "@/lib/theme";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
+import { Calligraphy } from "./Calligraphy";
 import { Certificates, Invite, Subscription } from "./Extras";
-import { Icon } from "./icons";
+import { Icon, Lattice } from "./icons";
 import { PracticeTiles } from "./Practice";
 import { Ar, Avatar, Banner, dayText, Empty, FullscreenButton, homeworkTag, Loading, Mixed, Segmented, Star, Stat, useAction, useApp } from "./ui";
 
@@ -25,11 +26,11 @@ export function HomeTab() {
         <FullscreenButton />
       </header>
       {current ? (
-        <Banner arabic="أَهْلًا وَسَهْلًا" title={current.title} text={<Mixed>{current.summary}</Mixed>} scene="lesson" glyph={current.arabic || "ض"}>
+        <Banner welcome title={current.title} text={<Mixed>{current.summary}</Mixed>} scene="lesson" glyph={current.arabic || "ض"}>
           <button className="btn go" onClick={() => push({ name: "lesson", id: current.id })}>{current.locked ? "Obuna bilan ochish" : current.viewed ? "Davom etish" : "Darsni boshlash"}<Icon name="arrow" size={22} /></button>
         </Banner>
       ) : (
-        <Banner arabic="أَهْلًا وَسَهْلًا" title={lessons.length ? "Barcha darslar tugadi" : "Darslar tayyorlanmoqda"} scene="lesson" glyph={lessons.length ? "✓" : "ض"}
+        <Banner welcome title={lessons.length ? "Barcha darslar tugadi" : "Darslar tayyorlanmoqda"} scene="lesson" glyph={lessons.length ? "✓" : "ض"}
           text={lessons.length ? "Yangi dars chiqquncha so‘zlarni takrorlab turing." : "Tez orada birinchi dars shu yerda paydo bo‘ladi."} />
       )}
 
@@ -71,6 +72,7 @@ export function HomeTab() {
             <div className="list cards">{u.lessons.map((l) => <LessonRow key={l.id} lesson={l} onClick={() => push({ name: "lesson", id: l.id })} />)}</div>
           </section>
         ))}
+        {home.units.length > 0 && <figure className="wisdom"><Lattice /><Calligraphy word="wisdom" /><figcaption>Ilm nurdir</figcaption></figure>}
         {home.user.role === "admin" && <button className="btn soft phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
         {!home.units.length && <button className="btn soft" onClick={() => setTab("profile")}>Profilni ko‘rish</button>}
       </div>
