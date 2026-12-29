@@ -33,15 +33,12 @@ const star = (cx: number, cy: number, r: number, turn = 0) =>
     return `${i ? "L" : "M"}${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`;
   }).join("") + "z";
 
-/** Girih: uchlari tutashgan sakkiz qirrali yulduzlar, oralarida xoch shakllari hosil bo‘ladi. */
+/** Salomlashuv qismidagi katta yulduz: ichma-ich tekis rangli sakkiz qirrali yulduzlar. */
 export function Lattice() {
   return (
-    <svg className="lattice" width="100%" height="100%" aria-hidden>
-      <pattern id="girih" width="84" height="84" patternUnits="userSpaceOnUse">
-        <path d={star(42, 42, 42) + star(42, 42, 30) + star(42, 42, 13, Math.PI / 8)} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-        <path d={[[0, 0], [84, 0], [0, 84], [84, 84]].map(([x, y]) => star(x, y, 11)).join("")} fill="none" stroke="currentColor" strokeWidth="1.3" />
-      </pattern>
-      <rect width="100%" height="100%" fill="url(#girih)" />
+    <svg className="lattice" viewBox="0 0 200 200" aria-hidden>
+      <path className="a" d={star(100, 100, 98)} /><path className="b" d={star(100, 100, 66, Math.PI / 8)} />
+      <path className="a" d={star(100, 100, 44)} /><path className="c" d={star(100, 100, 17, Math.PI / 8)} />
     </svg>
   );
 }
@@ -53,8 +50,8 @@ export function Arch() {
     return `M${l} ${b}V${t + 92}C${l} ${t + 48} ${108 + m / 2} ${t + 40} 150 ${t}C${192 - m / 2} ${t + 40} ${r} ${t + 48} ${r} ${t + 92}V${b}z`;
   };
   return (
-    <svg className="arch" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden>
-      <path d={path(10)} vectorEffect="non-scaling-stroke" strokeWidth="1.5" /><path d={path(17)} vectorEffect="non-scaling-stroke" strokeWidth=".75" />
+    <svg className="arch" viewBox="0 0 300 400" preserveAspectRatio="none" fill="currentColor" aria-hidden>
+      <path d={path(12)} />
     </svg>
   );
 }
