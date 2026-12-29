@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, inviteCode, supports, tg } from "@/lib/telegram";
+import { applyTheme } from "@/lib/theme";
 import type { Home } from "@/lib/types";
 import { APP_GLYPH, APP_NAME } from "@/lib/brand";
 import Admin from "./Admin";
@@ -39,17 +40,12 @@ export default function App() {
     const app = tg();
     setInside(!!app?.initData);
     if (!app) return;
-    const theme = () => {
-      document.documentElement.dataset.theme = app.colorScheme;
-      const bg = app.colorScheme === "dark" ? "#0e1420" : "#f4f6fb";
-      if (supports("6.1")) { app.setHeaderColor(bg); app.setBackgroundColor(bg); }
-    };
-    theme();
-    app.onEvent("themeChanged", theme);
+    applyTheme();
+    app.onEvent("themeChanged", applyTheme);
     app.ready();
     app.expand();
     if (supports("7.7")) app.disableVerticalSwipes();
-    return () => app.offEvent("themeChanged", theme);
+    return () => app.offEvent("themeChanged", applyTheme);
   }, []);
 
   if (inside === null) return <main className="screen"><Loading /></main>;

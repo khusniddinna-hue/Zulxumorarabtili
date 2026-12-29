@@ -145,6 +145,7 @@ button.item:active { background: var(--sunken); }
 .seg button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
 
 /* Boshqaruvda bo‘limlar ko‘p: telefonda menyu yonga suriladi */
+.theme .seg button { flex: 1 1 auto; font-size: 14px; }
 .r-admin > .stats + .seg { overflow-x: auto; scrollbar-width: none; flex: none; }
 .r-admin > .stats + .seg button { flex: 1 0 auto; padding: 0 13px; white-space: nowrap; }
 .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--grid); flex: none; }
