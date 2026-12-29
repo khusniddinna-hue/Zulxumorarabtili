@@ -10,7 +10,7 @@ import { GroupScreen } from "./AdminGroups";
 import Deck from "./Deck";
 import Editor from "./Editor";
 import Gate from "./Gate";
-import { Icon, type IconName } from "./icons";
+import { Icon, Lattice, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
 import Pay from "./Pay";
 import Practice from "./Practice";
@@ -150,6 +150,7 @@ function Shell() {
         </main>
       )}
       <nav className={`tabs${route ? " sub" : ""}`}>
+        <Lattice className="desk" />
         <div className="brand desk"><Star size={46} sealed>{APP_GLYPH}</Star><b>{APP_NAME}</b></div>
         <div className="tab-list">
           {TABS.map(([id, icon, label]) => {

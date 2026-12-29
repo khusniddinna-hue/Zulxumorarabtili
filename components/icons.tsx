@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 const paths = {
   book: "M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.3-5.5-1.3-8 .5-2.5-1.8-5.5-1.8-8-.5zM12 6v13.5",
   cards: "M8 4h10a2 2 0 0 1 2 2v11M6 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z",
@@ -34,6 +36,20 @@ export const khatam = (cx: number, cy: number, r: number, turn = 0) =>
     const a = (Math.PI * i) / 8 + turn, d = i % 2 ? r * 0.7654 : r;
     return `${i ? "L" : "M"}${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`;
   }).join("") + "z";
+
+/** Girih naqshi: uchlari tutashgan sakkiz qirrali yulduzlar, oralarida xoch shakllari hosil bo‘ladi. */
+export function Lattice({ className = "" }: { className?: string }) {
+  const id = useId(); // sahifada bir nechta naqsh bo‘ladi, yashirin turgani boshqasini o‘chirib qo‘ymasin
+  return (
+    <svg className={`lattice ${className}`} width="100%" height="100%" aria-hidden>
+      <pattern id={id} width="84" height="84" patternUnits="userSpaceOnUse">
+        <path d={khatam(42, 42, 42) + khatam(42, 42, 30) + khatam(42, 42, 13, Math.PI / 8)} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+        <path d={[[0, 0], [84, 0], [0, 84], [84, 84]].map(([x, y]) => khatam(x, y, 11)).join("")} fill="none" stroke="currentColor" strokeWidth="1.3" />
+      </pattern>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
 
 /** Mehrob: kartochka ramkasi */
 export function Arch() {
