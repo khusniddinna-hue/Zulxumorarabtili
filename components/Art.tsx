@@ -1,7 +1,7 @@
 import { khatam } from "./icons";
+import { Ink } from "./Ink";
 
 const C = { gold: "#f7c95c", amber: "#e3a432", cream: "#fff5dc", coral: "#ee8465", jade: "#3fae9a", leaf: "#7cc4b2", navy: "#12284f", sky: "#8fb8f2" };
-const glyphs = (s: string) => s.replace(/\p{M}/gu, "").length;
 
 function Leaf({ x, y, turn, size = 1, fill = C.leaf }: { x: number; y: number; turn: number; size?: number; fill?: string }) {
   return (
@@ -45,12 +45,11 @@ function Letter({ x, y, size, fill = "#fff", turn = 0, children }: { x: number; 
 
 /** Katta yulduz ichida harf: rasmning markazi. */
 function Medal({ x, y, r, glyph }: { x: number; y: number; r: number; glyph: string }) {
-  const n = glyphs(glyph), size = r * (glyph === "✓" ? 0.9 : n < 2 ? 1.05 : n < 4 ? 0.72 : 0.52);
   return (
     <g>
       <path d={khatam(x, y, r)} fill={C.gold} /><path d={khatam(x, y, r * 0.84)} fill={C.cream} />
       {glyph === "✓" ? <path d={`M${x - r * 0.3} ${y}l${r * 0.22} ${r * 0.24}l${r * 0.4}-${r * 0.46}`} fill="none" stroke={C.navy} strokeWidth={r * 0.13} strokeLinecap="round" strokeLinejoin="round" />
-        : <Letter x={x} y={y + size * 0.24} size={size} fill={C.navy}>{glyph}</Letter>}
+        : <Ink x={x} y={y} r={r * 0.54} fill={C.navy}>{glyph}</Ink>}
     </g>
   );
 }
@@ -76,8 +75,8 @@ export function Scene({ kind, glyph = "ع" }: { kind: SceneKind; glyph?: string 
       </>}
       {kind === "cards" && <>
         <Leaf x={56} y={206} turn={-38} /><Leaf x={192} y={206} turn={36} size={1.05} fill={C.jade} />
-        <g transform="rotate(-13 90 120)"><rect x="42" y="52" width="88" height="122" rx="18" fill={C.coral} /><rect x="51" y="61" width="70" height="104" rx="12" fill={C.cream} /><Letter x={86} y={128} size={56} fill={C.navy}>ج</Letter></g>
-        <g transform="rotate(10 156 120)"><rect x="112" y="44" width="92" height="128" rx="18" fill="#1d55a6" /><path d="M124 160V104C124 78 148 78 158 58C168 78 192 78 192 104V160z" fill={C.cream} /><Letter x={158} y={132} size={54} fill={C.navy}>ك</Letter></g>
+        <g transform="rotate(-13 90 120)"><rect x="42" y="52" width="88" height="122" rx="18" fill={C.coral} /><rect x="51" y="61" width="70" height="104" rx="12" fill={C.cream} /><Ink x={86} y={113} r={29} fill={C.navy}>ج</Ink></g>
+        <g transform="rotate(10 156 120)"><rect x="112" y="44" width="92" height="128" rx="18" fill="#1d55a6" /><path d="M124 160V104C124 78 148 78 158 58C168 78 192 78 192 104V160z" fill={C.cream} /><Ink x={158} y={116} r={27} fill={C.navy}>ك</Ink></g>
         <Book x={44} y={186} w={156} h={26} fill={C.navy} mark={C.coral} />
         <Spark x={30} y={44} r={9} fill="#fff" /><Spark x={218} y={34} r={8} fill={C.navy} /><Spark x={108} y={24} r={6} fill="#fff" />
       </>}
@@ -92,7 +91,7 @@ export function Scene({ kind, glyph = "ع" }: { kind: SceneKind; glyph?: string 
         <Leaf x={62} y={196} turn={-46} /><Leaf x={66} y={190} turn={-18} size={1.15} fill={C.jade} /><Leaf x={180} y={196} turn={46} /><Leaf x={176} y={190} turn={18} size={1.15} fill={C.jade} />
         <path d="M80 66C48 60 46 112 88 114M160 66C192 60 194 112 152 114" fill="none" stroke={C.amber} strokeWidth="11" strokeLinecap="round" />
         <path d="M74 44H166C166 104 156 134 120 138C84 134 74 104 74 44z" fill={C.gold} /><path d="M140 44H166C166 104 156 134 120 138C136 124 142 92 140 44z" fill={C.amber} /><rect x="68" y="36" width="104" height="14" rx="7" fill={C.cream} />
-        <path d={khatam(118, 84, 23)} fill={C.navy} /><Letter x={118} y={91} size={27} fill={C.gold}>١</Letter>
+        <path d={khatam(118, 84, 23)} fill={C.navy} /><Ink x={118} y={84} r={12} fill={C.gold}>١</Ink>
         <path d="M112 136h16l4 26h-24z" fill={C.amber} /><rect x="88" y="160" width="64" height="16" rx="8" fill={C.coral} /><Book x={58} y={176} w={128} h={22} fill={C.navy} mark={C.coral} /><Book x={44} y={198} w={152} h={24} fill={C.jade} flip />
         <Spark x={40} y={36} r={9} /><Spark x={204} y={30} r={8} fill="#fff" /><Spark x={26} y={96} r={5} fill="#fff" /><Spark x={216} y={104} r={6} />
       </>}
