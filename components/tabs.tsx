@@ -48,7 +48,7 @@ export function HomeTab() {
           <div className="row"><h2 className="grow">Shu hafta</h2><b className="num">{home.week.reduce((a, b) => a + b, 0)} ball</b></div>
           <div className="week num">
             {DAYS.map((d, i) => (
-              <div key={d} className={`${home.week[i] ? "on" : ""}${i === today ? " today" : ""}`}><i style={{ "--h": (home.week[i] || 0) / Math.max(...home.week, 1) } as React.CSSProperties}>{home.week[i] || (i <= today ? "0" : "")}</i>{d}</div>
+              <div key={d} className={`${home.week[i] ? "on" : ""}${i === today ? " today" : ""}`}><i style={{ "--h": (home.week[i] || 0) / Math.max(...home.week, 1), "--n": String(home.week[i] || 0).length } as React.CSSProperties}>{home.week[i] || (i <= today ? "0" : "")}</i>{d}</div>
             ))}
           </div>
         </section>
@@ -66,7 +66,7 @@ export function HomeTab() {
         {home.units.map((u) => (
           <section className="col" key={u.id} style={{ gap: 10 }}>
             <div className="unit-head"><h2>{u.title}</h2>{u.arabic && <Ar size={22}>{u.arabic}</Ar>}<span className="grow" />
-              {u.group && <span className="tag gold">{u.group}</span>}
+              {u.group && <span className="tag gold group">{u.group}</span>}
               <span className="muted small num">{u.lessons.filter((l) => l.completed).length}/{u.lessons.length}</span></div>
             <div className="list cards">{u.lessons.map((l) => <LessonRow key={l.id} lesson={l} onClick={() => push({ name: "lesson", id: l.id })} />)}</div>
           </section>
@@ -210,7 +210,7 @@ export function ProfileTab() {
     <>
       <div className="row"><Avatar user={user} size={68} />
         <div className="grow"><h1 className="clip">{`${user.first_name} ${user.last_name}`.trim()}</h1>
-          {group && user.role !== "admin" && <span className="tag gold">{group}</span>}
+          {group && user.role !== "admin" && <span className="tag gold group">{group}</span>}
           <p className="muted">{user.role === "admin" ? "O‘qituvchi" : user.username ? `@${user.username}` : "O‘quvchi"}</p></div></div>
       <Subscription />
       <div className="stats num">
