@@ -4,7 +4,7 @@ import { speak } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
 import { Scene, type SceneKind } from "./Art";
-import { Icon, type IconName } from "./icons";
+import { Icon, Lattice, type IconName } from "./icons";
 import { Ink } from "./Ink";
 
 export type Route =
@@ -147,7 +147,7 @@ export function Banner({ title, arabic, text, tone = "blue", scene, glyph, child
 }) {
   return (
     <section className={`banner ${tone}`}>
-      <Scene kind={scene} glyph={glyph} />
+      <Lattice /><Scene kind={scene} glyph={glyph} />
       <div className="banner-text">{arabic && <span className="ar welcome" lang="ar" dir="rtl">{arabic}</span>}<h1>{title}</h1>{text && <p>{text}</p>}</div>
       {children}
     </section>

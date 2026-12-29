@@ -34,7 +34,7 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 
 - `app/api/**`: server so'rovlari. `lib/route.ts` dagi `userRoute` / `adminRoute` Telegram imzosini tekshiradi; har bir yangi yo'l shulardan foydalansin.
 - `components/`: ekranlar. `App.tsx` navigatsiya, `tabs.tsx` pastki menyu, `Admin.tsx` va `Editor.tsx` o'qituvchi qismi.
-- Dizayn: tekis (flat), soya va gradientsiz. Sahifa boshida `Banner`, raqamlar uchun `Stat` (`ui.tsx`), chizilgan rasmlar `Art.tsx` dagi `Scene` (odam va oyat chizilmaydi). Ranglar `app/globals.css` boshida; `--bg` o'zgarsa, `lib/theme.ts` dagi Telegram sarlavhasi rangini ham almashtiring.
+- Dizayn: tekis (flat), soya va gradientsiz. Sahifa boshida `Banner`, uning va kompyuterdagi menyuning orqa fonida girih naqshi (`Lattice`), raqamlar uchun `Stat` (`ui.tsx`), chizilgan rasmlar `Art.tsx` dagi `Scene` (odam va oyat chizilmaydi). Ranglar `app/globals.css` boshida; `--bg` o'zgarsa, `lib/theme.ts` dagi Telegram sarlavhasi rangini ham almashtiring.
 - Uzun raqam va nomlar: `Stat` va haftalik ustunlar raqamni sig'adigan qilib kichraytiradi (`--n`: belgilar soni). Yangi ekranni katta ball (12345), "10/105" va uzun guruh nomi bilan, 320px va 960px oynada ham tekshiring.
 - Yorug' / tungi ko'rinish: `lib/theme.ts`. Profildagi tanlov shu qurilmaning `localStorage` xotirasida saqlanadi, standart holat ("Telegram'dagidek") Telegram mavzusiga ergashadi. Rejimni faqat `applyTheme` / `saveTheme` orqali o'zgartiring.
 - Yulduz yoki rasm ichidagi harf: `Star` yoki `Ink` (`Ink.tsx`) orqali. Ular harfning ko'rinadigan shaklini o'lchab markazlaydi; CSS bilan surib markazlamang, har harf har xil balandlikda turadi.

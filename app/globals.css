@@ -107,8 +107,9 @@ button.item:active { background: var(--sunken); }
 .banner { position: relative; overflow: hidden; border-radius: 34px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 172px; color: #fff; background: var(--main); }
 .banner.gold { background: #f7c95c; color: #14213d; }
 .banner.jade { background: #0c7568; }
-.banner::before { content: ""; position: absolute; right: -34px; top: -26px; width: 222px; height: 222px; clip-path: var(--khatam); background: rgb(255 255 255 / .1); }
-.banner.gold::before { background: rgb(255 255 255 / .28); }
+.lattice { position: absolute; inset: 0; color: var(--gold); pointer-events: none; }
+.banner .lattice { opacity: .34; mask-image: linear-gradient(100deg, transparent 22%, #000 85%); -webkit-mask-image: linear-gradient(100deg, transparent 22%, #000 85%); }
+.banner.gold .lattice { color: #7a5200; }
 .banner-text { position: relative; width: 54%; min-height: 128px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .banner-text p { font-size: 15px; line-height: 1.4; }
 .banner .welcome { font-size: 25px; line-height: 1.5; color: var(--gold); align-self: flex-start; }
@@ -282,7 +283,7 @@ audio { width: 100%; height: 42px; }
 .home-side, .home-main, .duo, .split, .split-main, .admin-units { display: contents; }
 .desk { display: none !important; }
 .tabs.sub { display: none; }
-@media (min-width: 560px) { .banner .scene { width: 230px; right: 24px; top: 50%; translate: 0 -50%; } .banner { min-height: 236px; } .banner::before { width: 330px; height: 330px; right: -20px; top: 50%; translate: 0 -50%; } .btn.go { width: fit-content; gap: 24px; } }
+@media (min-width: 560px) { .banner .scene { width: 230px; right: 24px; top: 50%; translate: 0 -50%; } .banner { min-height: 236px; } .btn.go { width: fit-content; gap: 24px; } }
 
 /* Kompyuter: chapda menyu, o‘ngda keng sahifa */
 @media (min-width: 960px) {
@@ -294,6 +295,7 @@ audio { width: 100%; height: 42px; }
   .greet h1 { font-size: 28px; }
 
   .tabs, .tabs.sub { display: flex; flex-direction: column; inset: 0 auto 0 0; width: 248px; padding: max(24px, var(--top) + 8px) 16px calc(var(--bottom) + 16px); background: var(--nav); color: #fff; overflow-y: auto; }
+  .tabs .lattice { z-index: -1; opacity: .2; mask-image: linear-gradient(180deg, transparent 12%, #000 80%); -webkit-mask-image: linear-gradient(180deg, transparent 12%, #000 80%); }
   .tabs .brand { display: flex !important; align-items: center; gap: 12px; padding: 0 8px 28px; font-size: 18px; letter-spacing: -.01em; }
   .tab-list { max-width: none; margin: 0; padding: 0; background: none; border-radius: 0; display: flex; flex-direction: column; gap: 4px; }
   .tabs .tab-list button { display: flex !important; flex-direction: row; gap: 14px; padding: 0 14px; min-height: 50px; border-radius: 25px; font-size: 16px; justify-content: flex-start; }
