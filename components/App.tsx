@@ -41,6 +41,8 @@ export default function App() {
     setInside(!!app?.initData);
     if (!app) return;
     applyTheme();
+    // Telegram Android telefon kuchini User-Agent oxirida yozadi: zaifida sahifa animatsiyalari o‘chadi (motion.css)
+    if (/Telegram-Android[^)]*; LOW\)/.test(navigator.userAgent)) document.documentElement.dataset.slow = "";
     app.onEvent("themeChanged", applyTheme);
     app.ready();
     app.expand();
@@ -152,7 +154,7 @@ function Shell() {
       <nav className={`tabs${route ? " sub" : ""}`}>
         <Lattice className="desk" />
         <div className="brand desk"><Star size={46} sealed>{APP_GLYPH}</Star><b>{APP_NAME}</b></div>
-        <div className="tab-list">
+        <div className="tab-list" style={{ "--i": TABS.findIndex(([id]) => id === tab) } as React.CSSProperties}>
           {TABS.map(([id, icon, label]) => {
             const count = id === "words" ? home.due : id === "homework" ? pendingFixes : 0;
             return (

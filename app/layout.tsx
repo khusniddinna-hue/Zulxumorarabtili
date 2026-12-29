@@ -5,6 +5,7 @@ import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri/arabic-700.css";
 import { APP_NAME } from "@/lib/brand";
 import "./globals.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: APP_NAME,

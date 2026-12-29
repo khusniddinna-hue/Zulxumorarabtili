@@ -8,7 +8,7 @@ import type { Lesson, Reward, Word } from "@/lib/types";
 import Homework from "./Homework";
 import { Icon } from "./icons";
 import { PracticeTiles } from "./Practice";
-import { Ar, Banner, Header, Loading, Mixed, Segmented, Sheet, Sound, Star, useAction, useApp, useSpeak } from "./ui";
+import { Ar, Banner, Header, Loading, Mixed, Segmented, Sheet, Sound, Star, useAction, useApp, usePlaying, useSpeak } from "./ui";
 import { writable } from "./Writing";
 
 type Part = "lesson" | "words" | "quiz" | "homework";
@@ -119,9 +119,9 @@ function Phrase({ arabic, translit, uz }: { arabic: string; translit: string; uz
 
 /** Harf kartochkasi: bosilsa nomi aytiladi, tagida so‘zdagi to‘rt shakli. */
 function LetterCard({ letter: l }: { letter: Letter }) {
-  const say = useSpeak();
+  const [on, say] = usePlaying(useSpeak());
   return (
-    <button className="letter" onClick={() => say(l.name)}>
+    <button className={`letter${on ? " sounding" : ""}`} onClick={() => say(l.name)}>
       <span className="row"><Star size={74}>{l.char}</Star><span className="grow"><h3>{l.translit}</h3><span className="muted small">Tovushi: {l.sound}</span></span><Icon name="sound" size={20} /></span>
       <span className="forms" dir="rtl">{l.forms.map(([name, form]) => <span key={name}><Ar size={30}>{form}</Ar><small>{name}</small></span>)}</span>
     </button>
