@@ -80,17 +80,17 @@ button:active .star::after { rotate: -45deg; }
 @media (min-width: 960px) { .sheet { animation-name: zoom; } }
 @keyframes zoom { from { transform: scale(.95); opacity: 0; } }
 
-/* Ilova ochilishi (components/Splash.tsx): oltin nuqta yulduzga aylanadi, nom chiqadi (.splash-logo: 240 ms), keyin ko‘k doira kengayib ilovani ochadi (190 ms) */
+/* Ilova ochilishi (components/Splash.tsx): oltin nuqta yulduzga aylanadi, nom chiqadi (.splash-logo: 480 ms), keyin ko‘k doira kengayib ilovani ochadi (320 ms) */
 .splash { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: #14213d; color: #fff; }
-.splash-logo { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; animation: hold .24s both; }
-.splash .star { --s: 88px; --main: #1d55a6; animation: seal .22s cubic-bezier(.2, 1.3, .4, 1) backwards; }
-.splash .star svg { animation: glyph .14s .08s ease-out backwards; }
+.splash-logo { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; animation: hold .48s both; }
+.splash .star { --s: 88px; --main: #1d55a6; animation: seal .4s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.splash .star svg { animation: glyph .24s .16s ease-out backwards; }
 .splash b { display: grid; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
-.splash b span { animation: name .14s .07s cubic-bezier(.2, .8, .3, 1) backwards; }
-.splash b span + span { animation-delay: .1s; }
+.splash b span { animation: name .26s .14s cubic-bezier(.2, .8, .3, 1) backwards; }
+.splash b span + span { animation-delay: .2s; }
 .splash > i { position: absolute; left: 50%; top: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; border-radius: 50%; background: #1d55a6; transform: scale(0); }
-.splash.open { pointer-events: none; animation: vanish .11s .08s ease-in forwards; }
-.splash.open > i { animation: spread .17s cubic-bezier(.4, 0, .7, 1) forwards; }
+.splash.open { pointer-events: none; animation: vanish .18s .14s ease-in forwards; }
+.splash.open > i { animation: spread .3s cubic-bezier(.4, 0, .7, 1) forwards; }
 @media (min-width: 960px) { .splash .star { --s: 128px; } .splash b { font-size: 40px; } .splash-logo { gap: 24px; } }
 @keyframes hold { from, to { opacity: 1; } }
 @keyframes seal { from { transform: scale(.14) rotate(-90deg); } }
