@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, inviteCode, supports, tg } from "@/lib/telegram";
+import { watchMotion } from "@/lib/motion";
 import { applyTheme } from "@/lib/theme";
 import type { Home } from "@/lib/types";
 import { APP_GLYPH, APP_NAME } from "@/lib/brand";
@@ -36,13 +37,12 @@ function startRoute(): Route[] {
 
 export default function App() {
   const [inside, setInside] = useState<boolean | null>(null);
+  useEffect(watchMotion, []);
   useEffect(() => {
     const app = tg();
     setInside(!!app?.initData);
     if (!app) return;
     applyTheme();
-    // Telegram Android telefon kuchini User-Agent oxirida yozadi: zaifida sahifa animatsiyalari o‘chadi (motion.css)
-    if (/Telegram-Android[^)]*; LOW\)/.test(navigator.userAgent)) document.documentElement.dataset.slow = "";
     app.onEvent("themeChanged", applyTheme);
     app.ready();
     app.expand();

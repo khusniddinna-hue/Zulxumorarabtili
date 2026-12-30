@@ -1,5 +1,5 @@
 /* Mikro-animatsiyalar. Faqat transform/scale/opacity harakatlanadi: zaif telefonda ham silliq bo‘lsin.
-   "Harakatni kamaytirish" yoqilgan bo‘lsa, globals.css hamma animatsiyani o‘chiradi, bosish effektlari esa pastdagi @media ichida. */
+   html[data-motion] ni lib/motion.ts qo‘yadi: on, slow (faqat bosish effekti) yoki off (harakatsiz, fayl oxirida). */
 
 /* Tanlangan bo‘lim foni: bir tugmadan ikkinchisiga siljiydi (o‘lchamini ui.tsx dagi Segmented beradi) */
 .seg { position: relative; }
@@ -15,86 +15,85 @@
 }
 .tabs button { transition: color .2s, background-color .2s; }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Bosish: tez kichrayadi, qo‘yib yuborilganda yumshoq qaytadi */
-  .btn, .icon-btn, .listen, .option, .letter, .tiles button, .marks button, .scores button, button.card, .list.cards button.item, .word, .flash, .tabs button svg {
-    transition: scale .35s cubic-bezier(.3, 1.7, .5, 1), background-color .2s, border-color .2s, color .2s, filter .2s, opacity .2s;
-  }
-  .btn:active:not(:disabled), .option:active:not(:disabled), .letter:active, button.card:active, .list.cards button.item:active { scale: .97; transition-duration: .08s; }
-  .tiles button:active, .scores button:active, .marks button:active, .listen:active { scale: .94; transition-duration: .08s; }
-  .icon-btn:active:not(:disabled), .tabs button:active svg { scale: .84; transition-duration: .08s; }
-  .word:active { opacity: .6; transition-duration: .08s; }
-  .flash:active { scale: .985; transition-duration: .08s; }
-  .tabs button[aria-current] svg { scale: 1.1; }
+/* Bosish: tez kichrayadi, qo‘yib yuborilganda yumshoq qaytadi */
+.btn, .icon-btn, .listen, .option, .letter, .tiles button, .marks button, .scores button, button.card, .list.cards button.item, .word, .flash, .tabs button svg {
+  transition: scale .35s cubic-bezier(.3, 1.7, .5, 1), background-color .2s, border-color .2s, color .2s, filter .2s, opacity .2s;
+}
+.btn:active:not(:disabled), .option:active:not(:disabled), .letter:active, button.card:active, .list.cards button.item:active { scale: .95; transition-duration: .08s; }
+.tiles button:active, .scores button:active, .marks button:active, .listen:active { scale: .9; transition-duration: .08s; }
+.icon-btn:active:not(:disabled), .tabs button:active svg { scale: .84; transition-duration: .08s; }
+.word:active { opacity: .6; transition-duration: .08s; }
+.flash:active { scale: .985; transition-duration: .08s; }
+.tabs button[aria-current] svg { scale: 1.1; }
 
-  /* Yulduz 45° aylansa, yana o‘z shakliga tushadi: harf joyida qoladi */
-  .star::before, .star::after { transition: rotate .6s cubic-bezier(.3, 1.3, .4, 1); }
-  button:active .star::before { rotate: 45deg; }
-  button:active .star::after { rotate: -45deg; }
+/* Yulduz 45° aylansa, yana o‘z shakliga tushadi: harf joyida qoladi */
+.star::before, .star::after { transition: rotate .6s cubic-bezier(.3, 1.3, .4, 1); }
+button:active .star::before { rotate: 45deg; }
+button:active .star::after { rotate: -45deg; }
 
-  /* Sahifa ochilganda bo‘laklar ketma-ket chiqadi */
-  .screen > :not(.sheet-bg, .skel, .rec, .pad), .home-side > *, .home-main > *, .split-main > * { animation: enter .36s cubic-bezier(.2, .8, .3, 1) backwards; }
-  .screen > :nth-child(2), .podium > :nth-child(1) { animation-delay: .03s; }
-  .screen > :nth-child(3), .home-side > :nth-child(1) { animation-delay: .06s; }
-  .screen > :nth-child(4), .home-side > :nth-child(2), .home-main > :nth-child(1) { animation-delay: .09s; }
-  .screen > :nth-child(n+5), .home-side > :nth-child(n+3), .home-main > :nth-child(n+2) { animation-delay: .12s; }
-  .screen > .foot { animation-delay: 0s; }
-  .screen > .flash { animation: card-in .36s cubic-bezier(.2, 1.1, .4, 1) backwards; }
-  @keyframes enter { from { transform: translateY(14px); opacity: 0; } }
-  @keyframes card-in { from { transform: translateX(36px) rotate(2deg); opacity: 0; } }
+/* Sahifa ochilganda bo‘laklar ketma-ket chiqadi */
+.screen > :not(.sheet-bg, .skel, .rec, .pad), .home-side > *, .home-main > *, .split-main > * { animation: enter .5s cubic-bezier(.2, .8, .3, 1) backwards; }
+.screen > :nth-child(2), .podium > :nth-child(1) { animation-delay: .06s; }
+.screen > :nth-child(3), .home-side > :nth-child(1) { animation-delay: .12s; }
+.screen > :nth-child(4), .home-side > :nth-child(2), .home-main > :nth-child(1) { animation-delay: .18s; }
+.screen > :nth-child(n+5), .home-side > :nth-child(n+3), .home-main > :nth-child(n+2) { animation-delay: .24s; }
+.screen > .foot { animation-delay: 0s; }
+.screen > .flash { animation: card-in .36s cubic-bezier(.2, 1.1, .4, 1) backwards; }
+@keyframes enter { from { transform: translateY(30px); opacity: 0; } }
+@keyframes card-in { from { transform: translateX(36px) rotate(2deg); opacity: 0; } }
 
-  /* Haftalik ustunlar pastdan o‘sadi, shohsupa ko‘tariladi */
-  .week i { animation: grow .6s cubic-bezier(.2, .8, .3, 1) .2s backwards; }
-  .week > :nth-child(2n) i { animation-delay: .26s; }
-  .week > :nth-child(3n) i { animation-delay: .32s; }
-  @keyframes grow { from { clip-path: inset(100% 0 0 round 17px); } to { clip-path: inset(0 round 17px); } }
-  .podium > div { animation: enter .45s cubic-bezier(.2, 1.3, .4, 1) .16s backwards; }
-  .podium > .first { animation-delay: .3s; }
+/* Haftalik ustunlar pastdan o‘sadi, shohsupa ko‘tariladi */
+.week i { animation: grow .6s cubic-bezier(.2, .8, .3, 1) .2s backwards; }
+.week > :nth-child(2n) i { animation-delay: .26s; }
+.week > :nth-child(3n) i { animation-delay: .32s; }
+@keyframes grow { from { clip-path: inset(100% 0 0 round 17px); } to { clip-path: inset(0 round 17px); } }
+.podium > div { animation: enter .45s cubic-bezier(.2, 1.3, .4, 1) .16s backwards; }
+.podium > .first { animation-delay: .3s; }
 
-  /* To‘g‘ri javob "sakraydi", noto‘g‘risi yengil silkinadi */
-  .option.right { animation: pop .4s cubic-bezier(.3, 1.4, .5, 1); }
-  .option.wrong { animation: shake .36s ease-in-out; }
-  .option.right > svg, .option.wrong > svg, .badge { animation: appear .35s cubic-bezier(.3, 1.8, .5, 1) backwards; }
-  @keyframes pop { 40% { transform: scale(1.035); } }
-  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-  @keyframes appear { from { transform: scale(0); } }
+/* To‘g‘ri javob "sakraydi", noto‘g‘risi yengil silkinadi */
+.option.right { animation: pop .4s cubic-bezier(.3, 1.4, .5, 1); }
+.option.wrong { animation: shake .36s ease-in-out; }
+.option.right > svg, .option.wrong > svg, .badge { animation: appear .35s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+@keyframes pop { 40% { transform: scale(1.035); } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes appear { from { transform: scale(0); } }
 
-  /* Natija nishoni ortidan oltin yulduz to‘lqini */
-  .stamp { position: relative; isolation: isolate; }
-  .stamp::before, .stamp::after { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: var(--khatam); background: var(--gold); opacity: 0; animation: burst .8s ease-out .28s; }
-  .stamp::after { animation-delay: .42s; }
-  @keyframes burst { from { transform: scale(.9); opacity: .55; } to { transform: scale(1.75) rotate(45deg); opacity: 0; } }
+/* Natija nishoni ortidan oltin yulduz to‘lqini */
+.stamp { position: relative; isolation: isolate; }
+.stamp::before, .stamp::after { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: var(--khatam); background: var(--gold); opacity: 0; animation: burst .8s ease-out .28s; }
+.stamp::after { animation-delay: .42s; }
+@keyframes burst { from { transform: scale(.9); opacity: .55; } to { transform: scale(1.75) rotate(45deg); opacity: 0; } }
 
-  /* Ovoz yangrayotganda tugma "nafas oladi" */
-  .sounding svg { animation: breathe .7s ease-in-out infinite alternate; }
-  @keyframes breathe { to { transform: scale(1.14); } }
-  .listen { position: relative; }
-  .listen.sounding::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--main); animation: ring 1.2s ease-out infinite; }
-  @keyframes ring { to { transform: scale(1.35); opacity: 0; } }
+/* Ovoz yangrayotganda tugma "nafas oladi" */
+.sounding svg { animation: breathe .7s ease-in-out infinite alternate; }
+@keyframes breathe { to { transform: scale(1.14); } }
+.listen { position: relative; }
+.listen.sounding::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--main); animation: ring 1.2s ease-out infinite; }
+@keyframes ring { to { transform: scale(1.35); opacity: 0; } }
 
-  .toast { animation: drop .32s cubic-bezier(.2, 1.4, .4, 1) backwards; }
-  @keyframes drop { from { transform: translateY(-24px) scale(.94); opacity: 0; } }
-  .sheet-bg { animation: fade .22s backwards; }
-  .sheet { animation: slide-up .34s cubic-bezier(.2, .9, .3, 1) backwards; }
-  @keyframes fade { from { opacity: 0; } }
-  @keyframes slide-up { from { transform: translateY(100%); } }
-  @media (min-width: 960px) { .sheet { animation-name: zoom; } }
-  @keyframes zoom { from { transform: scale(.95); opacity: 0; } }
+.toast { animation: drop .32s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+@keyframes drop { from { transform: translateY(-24px) scale(.94); opacity: 0; } }
+.sheet-bg { animation: fade .22s backwards; }
+.sheet { animation: slide-up .34s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide-up { from { transform: translateY(100%); } }
+@media (min-width: 960px) { .sheet { animation-name: zoom; } }
+@keyframes zoom { from { transform: scale(.95); opacity: 0; } }
 
-  /* Telegram "zaif" deb belgilagan Android: bosish effekti qoladi, sahifa animatsiyalari yo‘q */
-  [data-slow] :is(.screen > *, .home-side > *, .home-main > *, .split-main > *, .week i, .podium > div, .listen.sounding::after, .stamp) { animation: none !important; }
-  [data-slow] .stamp::before, [data-slow] .stamp::after, [data-slow] .listen.sounding::after { display: none; }
+/* Telegram "zaif" deb belgilagan Android: bosish effekti qoladi, sahifa animatsiyalari yo‘q */
+[data-motion="slow"] :is(.screen > *, .home-side > *, .home-main > *, .split-main > *, .week i, .podium > div, .listen.sounding::after, .stamp) { animation: none !important; }
+[data-motion="slow"] .stamp::before, [data-motion="slow"] .stamp::after, [data-motion="slow"] .listen.sounding::after { display: none; }
 
-  /* Sichqoncha: telefonda barmoqdan keyin "yopishib" qolmasligi uchun faqat haqiqiy kursorda */
-  @media (hover: hover) and (pointer: fine) {
-    button:hover .star::before { rotate: 45deg; }
-    button:hover .star::after { rotate: -45deg; }
-    .btn svg, .list.cards button.item > svg:last-child, button.card > svg:last-child { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), background-color .2s, color .2s; }
-    .btn.go:hover svg, .list.cards button.item:hover > svg:last-child, button.card:hover > svg:last-child { transform: translateX(4px); }
-    .icon-btn:not(:disabled):not(:active):hover, .listen:not(:active):hover { scale: 1.06; }
-    .tiles button:not(:active):hover { scale: 1.02; }
-    .tabs button:not(:active):hover svg { scale: 1.12; }
-  }
+/* Sichqoncha: telefonda barmoqdan keyin "yopishib" qolmasligi uchun faqat haqiqiy kursorda */
+@media (hover: hover) and (pointer: fine) {
+  button:hover .star::before { rotate: 45deg; }
+  button:hover .star::after { rotate: -45deg; }
+  .btn svg, .list.cards button.item > svg:last-child, button.card > svg:last-child { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), background-color .2s, color .2s; }
+  .btn.go:hover svg, .list.cards button.item:hover > svg:last-child, button.card:hover > svg:last-child { transform: translateX(6px); }
+  .list.cards button.item:not(:active):hover, button.card:not(:active):hover, .btn:not(:disabled):not(:active):hover { scale: 1.02; }
+  .icon-btn:not(:disabled):not(:active):hover, .listen:not(:active):hover { scale: 1.06; }
+  .tiles button:not(:active):hover { scale: 1.04; }
+  .tabs button:not(:active):hover svg { scale: 1.12; }
 }
 @media (hover: hover) and (pointer: fine) {
   .list.cards button.item:hover > svg:last-child { background: var(--main); color: var(--on-main); }
@@ -109,3 +108,9 @@
     .tabs button:not([aria-current]):hover { color: #fff; }
   }
 }
+
+/* Harakatsiz: qurilmada "harakatni kamaytirish" yoqilgan yoki o‘quvchi Profilda o‘chirgan */
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after { animation: none !important; transition: none !important; scale: none !important; }
+[data-motion="off"] .star::before, [data-motion="off"] .star::after { rotate: none !important; }
+[data-motion="off"] :is(.btn, .item, .card) > svg { transform: none !important; }
+[data-motion="off"] .listen.sounding::after { display: none; }
