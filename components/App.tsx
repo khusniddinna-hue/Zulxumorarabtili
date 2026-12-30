@@ -16,6 +16,7 @@ import LessonScreen from "./Lesson";
 import Pay from "./Pay";
 import Practice from "./Practice";
 import Quiz from "./Quiz";
+import Splash from "./Splash";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
 import Voice from "./Voice";
 import { AppContext, FullscreenButton, Loading, Star, type Route, type Tab } from "./ui";
@@ -36,6 +37,10 @@ function startRoute(): Route[] {
 }
 
 export default function App() {
+  return <><Splash /><Inside /></>;
+}
+
+function Inside() {
   const [inside, setInside] = useState<boolean | null>(null);
   useEffect(markWeak, []);
   useEffect(watchMouse, []);
