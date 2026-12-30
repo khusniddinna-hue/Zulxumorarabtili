@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
-import { haptic, inviteCode, supports, tg } from "@/lib/telegram";
+import { haptic, inviteCode, openFullscreen, supports, tg } from "@/lib/telegram";
 import { markWeak, watchMouse } from "@/lib/motion";
 import { applyTheme } from "@/lib/theme";
 import type { Home } from "@/lib/types";
@@ -48,7 +48,8 @@ export default function App() {
     app.ready();
     app.expand();
     if (supports("7.7")) app.disableVerticalSwipes();
-    return () => app.offEvent("themeChanged", applyTheme);
+    const stop = openFullscreen();
+    return () => { stop(); app.offEvent("themeChanged", applyTheme); };
   }, []);
 
   if (inside === null) return <main className="screen"><Loading /></main>;

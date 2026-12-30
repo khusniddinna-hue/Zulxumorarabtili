@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech";
-import { haptic, supports, tg } from "@/lib/telegram";
+import { bigScreen, haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
 import { Scene, type SceneKind } from "./Art";
 import { Icon, Lattice, type IconName } from "./icons";
@@ -95,23 +95,27 @@ export function useKeys(on: React.RefObject<((key: string) => boolean) | null>) 
   }, [on]);
 }
 
-/** Kompyuterdagi Telegram ilovani kichik oynada ochadi. Telefonda oyna shundoq ham to‘liq, tugma kerak emas. */
+/** Kompyuter va planshetda to‘liq ekrandan chiqish va qaytish (ilova o‘zi to‘liq ekranda ochiladi: openFullscreen). Telefonda kerak emas. */
 export function FullscreenButton() {
   const { toast } = useApp();
   const app = tg();
   const [full, setFull] = useState(!!app?.isFullscreen);
+  const asked = useRef(false); // xato faqat tugma bosilganda aytiladi, avtomatik ochilishda emas
   useEffect(() => {
     if (!app) return;
-    const changed = () => setFull(!!app.isFullscreen);
-    const failed = (e?: { error?: string }) => { if (e?.error !== "ALREADY_FULLSCREEN") toast("Bu Telegram to‘liq ekranni qo‘llamaydi."); };
+    const changed = () => { asked.current = false; setFull(!!app.isFullscreen); };
+    changed();
+    const failed = (e?: { error?: string }) => { if (asked.current && e?.error !== "ALREADY_FULLSCREEN") toast("Bu Telegram to‘liq ekranni qo‘llamaydi."); asked.current = false; };
     app.onEvent("fullscreenChanged", changed);
     app.onEvent("fullscreenFailed", failed);
     return () => { app.offEvent("fullscreenChanged", changed); app.offEvent("fullscreenFailed", failed); };
   }, [app, toast]);
-  if (!app || ["android", "android_x", "ios"].includes(app.platform)) return null;
+  if (!app || !bigScreen()) return null;
   const toggle = () => {
     if (!supports("8.0")) return toast("To‘liq ekran uchun Telegram’ni yangilang.");
-    if (full) app.exitFullscreen(); else app.requestFullscreen();
+    if (full) return app.exitFullscreen();
+    asked.current = true;
+    app.requestFullscreen();
   };
   const label = full ? "Kichik oynaga qaytish" : "To‘liq ekran";
   return <button className="icon-btn full-btn" aria-label={label} title={label} onClick={toggle}><Icon name={full ? "shrink" : "expand"} /></button>;
