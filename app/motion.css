@@ -1,5 +1,5 @@
 /* Mikro-animatsiyalar. Faqat transform/scale/opacity harakatlanadi: zaif telefonda ham silliq bo‘lsin.
-   html[data-motion] ni lib/motion.ts qo‘yadi: on, slow (faqat bosish effekti) yoki off (harakatsiz, fayl oxirida). */
+   Hammada yoqiq. html[data-motion="slow"] (zaif Android) ni lib/motion.ts qo‘yadi. */
 
 /* Tanlangan bo‘lim foni: bir tugmadan ikkinchisiga siljiydi (o‘lchamini ui.tsx dagi Segmented beradi) */
 .seg { position: relative; }
@@ -84,33 +84,23 @@ button:active .star::after { rotate: -45deg; }
 [data-motion="slow"] :is(.screen > *, .home-side > *, .home-main > *, .split-main > *, .week i, .podium > div, .listen.sounding::after, .stamp) { animation: none !important; }
 [data-motion="slow"] .stamp::before, [data-motion="slow"] .stamp::after, [data-motion="slow"] .listen.sounding::after { display: none; }
 
-/* Sichqoncha: telefonda barmoqdan keyin "yopishib" qolmasligi uchun faqat haqiqiy kursorda */
-@media (hover: hover) and (pointer: fine) {
-  button:hover .star::before { rotate: 45deg; }
-  button:hover .star::after { rotate: -45deg; }
-  .btn svg, .list.cards button.item > svg:last-child, button.card > svg:last-child { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), background-color .2s, color .2s; }
-  .btn.go:hover svg, .list.cards button.item:hover > svg:last-child, button.card:hover > svg:last-child { transform: translateX(6px); }
-  .list.cards button.item:not(:active):hover, button.card:not(:active):hover, .btn:not(:disabled):not(:active):hover { scale: 1.02; }
-  .icon-btn:not(:disabled):not(:active):hover, .listen:not(:active):hover { scale: 1.06; }
-  .tiles button:not(:active):hover { scale: 1.04; }
-  .tabs button:not(:active):hover svg { scale: 1.12; }
+/* Sichqoncha: [data-mouse] ni lib/motion.ts qo‘yadi. Telegram oynalarida (hover: hover) ishonchsiz: kursor bor joyda ham "yo‘q" deyishi mumkin. */
+[data-mouse] button:hover .star::before { rotate: 45deg; }
+[data-mouse] button:hover .star::after { rotate: -45deg; }
+[data-mouse] .btn svg, [data-mouse] .list.cards button.item > svg:last-child, [data-mouse] button.card > svg:last-child { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), background-color .2s, color .2s; }
+[data-mouse] .btn.go:hover svg, [data-mouse] .list.cards button.item:hover > svg:last-child, [data-mouse] button.card:hover > svg:last-child { transform: translateX(6px); }
+[data-mouse] .list.cards button.item:not(:active):hover, [data-mouse] button.card:not(:active):hover, [data-mouse] .btn:not(:disabled):not(:active):hover { scale: 1.02; }
+[data-mouse] .icon-btn:not(:disabled):not(:active):hover, [data-mouse] .listen:not(:active):hover { scale: 1.06; }
+[data-mouse] .tiles button:not(:active):hover { scale: 1.04; }
+[data-mouse] .tabs button:not(:active):hover svg { scale: 1.12; }
+[data-mouse] .list.cards button.item:hover > svg:last-child { background: var(--main); color: var(--on-main); }
+[data-mouse] .seg button:not([aria-selected="true"]):hover, [data-mouse] .letter:hover h3 { color: var(--main-ink); }
+[data-mouse] .scores button:not([aria-pressed="true"]):hover, [data-mouse] .marks button:hover { background: var(--main-soft); }
+.phrase { transition: background-color .2s; }
+[data-mouse] .letter:hover { background: var(--main-soft); }
+@media (max-width: 959.98px) {
+  [data-mouse] .btn:not(:disabled):hover { filter: brightness(.95); }
+  [data-mouse] .icon-btn:not(:disabled):hover { background: var(--sunken); }
+  [data-mouse] .option:not(:disabled):hover { border-color: var(--main); }
+  [data-mouse] .tabs button:not([aria-current]):hover { color: #fff; }
 }
-@media (hover: hover) and (pointer: fine) {
-  .list.cards button.item:hover > svg:last-child { background: var(--main); color: var(--on-main); }
-  .seg button:not([aria-selected="true"]):hover, .letter:hover h3 { color: var(--main-ink); }
-  .scores button:not([aria-pressed="true"]):hover, .marks button:hover { background: var(--main-soft); }
-  .phrase, .letter { transition: background-color .2s; }
-  .letter:hover { background: var(--main-soft); }
-  @media (max-width: 959.98px) {
-    .btn:not(:disabled):hover { filter: brightness(.95); }
-    .icon-btn:not(:disabled):hover { background: var(--sunken); }
-    .option:not(:disabled):hover { border-color: var(--main); }
-    .tabs button:not([aria-current]):hover { color: #fff; }
-  }
-}
-
-/* Harakatsiz: qurilmada "harakatni kamaytirish" yoqilgan yoki o‘quvchi Profilda o‘chirgan */
-[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after { animation: none !important; transition: none !important; scale: none !important; }
-[data-motion="off"] .star::before, [data-motion="off"] .star::after { rotate: none !important; }
-[data-motion="off"] :is(.btn, .item, .card) > svg { transform: none !important; }
-[data-motion="off"] .listen.sounding::after { display: none; }
