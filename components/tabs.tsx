@@ -160,7 +160,7 @@ export function RankTab() {
   const { data, error, reload } = useApi<RankRow[]>(`leaderboard?period=${period}${scope === "group" ? "&group" : ""}`);
   const name = (r: RankRow) => `${r.first_name} ${r.last_name}`.trim();
   const mine = data?.find((r) => r.me);
-  const podium = data && data.length >= 3 ? [data[1], data[0], data[2]] : [];
+  const podium = data?.slice(0, 3) ?? [];
   return (
     <>
       <Banner scene="cup" title="Reyting" text={mine ? `Siz ${mine.place}-o‘rindasiz` : "Ball to‘plang va yuqoriga chiqing"} />
@@ -171,10 +171,11 @@ export function RankTab() {
       {podium.length > 0 && (
         <div className="podium">
           {podium.map((r, i) => (
-            <div key={i} className={i === 1 ? "first" : ""}>
-              <Avatar user={r} size={i === 1 ? 64 : 50} />
+            <div key={i}>
+              <Avatar user={r} size={i ? 50 : 64} />
               <h3 className="clip">{r.first_name}</h3>
-              <span className="muted small num">{r.place}-o‘rin</span><b className="num">{r.xp} ball</b>
+              <i className="bar" style={{ "--h": r.xp / Math.max(podium[0].xp, 1), "--n": String(r.xp).length } as React.CSSProperties}><b className="num">{r.xp}</b>ball</i>
+              <span className={`small num${r.me ? " mine" : ""}`}>{r.place}-o‘rin{r.me && " (siz)"}</span>
             </div>
           ))}
         </div>
