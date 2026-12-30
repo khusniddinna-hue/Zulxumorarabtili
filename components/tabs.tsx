@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { allowBot } from "@/lib/telegram";
-import { deviceMotion, saveMotion, savedMotion } from "@/lib/motion";
 import { savedTheme, saveTheme } from "@/lib/theme";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
 import { Certificates, Invite, Subscription } from "./Extras";
@@ -199,7 +198,6 @@ export function ProfileTab() {
   const { home: { user, units, group }, push, refresh } = useApp();
   const { busy, run } = useAction();
   const [theme, setTheme] = useState(savedTheme);
-  const [motion, setMotion] = useState(savedMotion);
   const toggle = () => run(async () => {
     const notify = !user.notify;
     if (notify) await allowBot();
@@ -239,10 +237,6 @@ export function ProfileTab() {
       <section className="card col theme"><span><h3>Ko‘rinish</h3>
         <span className="muted small">{theme === "auto" ? "Telegram tungi rejimda bo‘lsa, ilova ham tungi bo‘ladi" : theme === "dark" ? "Ilova doim tungi ko‘rinishda ochiladi" : "Ilova doim yorug‘ ko‘rinishda ochiladi"}</span></span>
         <Segmented value={theme} options={[["light", "Yorug‘"], ["dark", "Tungi"], ["auto", "Telegram’dagidek"]]} onChange={(v) => { setTheme(v); saveTheme(v); }} /></section>
-      <section className="card col theme"><span><h3>Animatsiya</h3>
-        <span className="muted small">{motion === "on" ? "Tugma va sahifalar harakat bilan ochiladi" : motion === "off" ? "Ilova harakatsiz ishlaydi"
-          : { on: "Hozir yoqilgan, qurilma sozlamasiga ergashadi", slow: "Telefon sekinlashmasligi uchun kamaytirilgan. To‘liq ko‘rish uchun “Yoqilgan”ni tanlang", calm: "Qurilmangizda harakatlar o‘chirilgan, shuning uchun ilova sokin. To‘liq ko‘rish uchun “Yoqilgan”ni tanlang" }[deviceMotion()]}</span></span>
-        <Segmented value={motion} options={[["on", "Yoqilgan"], ["off", "O‘chiq"], ["auto", "Qurilmadagidek"]]} onChange={(v) => { setMotion(v); saveMotion(v); }} /></section>
       <div className="duo"><Certificates /><Invite /></div>
       {user.role === "admin" && <button className="btn phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
     </>

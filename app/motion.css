@@ -1,5 +1,5 @@
 /* Mikro-animatsiyalar. Faqat transform/scale/opacity harakatlanadi: zaif telefonda ham silliq bo‘lsin.
-   html[data-motion] ni lib/motion.ts qo‘yadi: on, slow (faqat bosish effekti), calm (siljishsiz, faqat rang va xiralashish) yoki off (harakatsiz). */
+   Hammada yoqiq. html[data-motion="slow"] (zaif Android) ni lib/motion.ts qo‘yadi. */
 
 /* Tanlangan bo‘lim foni: bir tugmadan ikkinchisiga siljiydi (o‘lchamini ui.tsx dagi Segmented beradi) */
 .seg { position: relative; }
@@ -104,16 +104,3 @@ button:active .star::after { rotate: -45deg; }
   [data-mouse] .option:not(:disabled):hover { border-color: var(--main); }
   [data-mouse] .tabs button:not([aria-current]):hover { color: #fff; }
 }
-
-/* Yumshoq: qurilmada "harakatni kamaytirish" yoqilgan. Hech narsa siljimaydi va kattalashmaydi, faqat paydo bo‘ladi va rangi o‘zgaradi. */
-[data-motion="calm"] *, [data-motion="calm"] *::before, [data-motion="calm"] *::after { animation-name: fade !important; transition-property: color, background-color, border-color, opacity, filter !important; scale: none !important; }
-[data-motion="calm"] :is(.skel, .rec, .sounding svg) { animation-name: pulse !important; }
-[data-motion="calm"] :is(.option.right, .option.wrong) { animation: none !important; }
-[data-motion="calm"] :is(.stamp, .listen)::before, [data-motion="calm"] :is(.stamp, .listen)::after { display: none; }
-[data-motion="calm"] button:active:not(:disabled) { opacity: .65; }
-
-/* Harakatsiz: o‘quvchi Profilda o‘chirgan */
-[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after { animation: none !important; transition: none !important; scale: none !important; }
-[data-motion="off"] .star::before, [data-motion="off"] .star::after, [data-motion="calm"] .star::before, [data-motion="calm"] .star::after { rotate: none !important; }
-[data-motion="off"] :is(.btn, .item, .card) > svg, [data-motion="calm"] :is(.btn, .item, .card) > svg { transform: none !important; }
-[data-motion="off"] .listen.sounding::after { display: none; }
