@@ -80,6 +80,9 @@ button:active .star::after { rotate: -45deg; }
 @media (min-width: 960px) { .sheet { animation-name: zoom; } }
 @keyframes zoom { from { transform: scale(.95); opacity: 0; } }
 
+/* Ilova ochilgandagi birinchi sahifa: kutib turgan odamga yana bo‘sh ekran ko‘rinmasin (components/App.tsx) */
+[data-first] :is(.screen > *, .home-side > *, .home-main > *, .split-main > *, .week i, .bar) { animation: none !important; }
+
 /* Telegram "zaif" deb belgilagan Android: bosish effekti qoladi, sahifa animatsiyalari yo‘q */
 [data-motion="slow"] :is(.screen > *, .home-side > *, .home-main > *, .split-main > *, .week i, .bar, .listen.sounding::after, .stamp) { animation: none !important; }
 [data-motion="slow"] .stamp::before, [data-motion="slow"] .stamp::after, [data-motion="slow"] .listen.sounding::after { display: none; }

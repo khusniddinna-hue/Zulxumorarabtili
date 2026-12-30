@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, inviteCode, openFullscreen, supports, tg } from "@/lib/telegram";
 import { markWeak, watchMouse } from "@/lib/motion";
@@ -86,6 +86,11 @@ function Shell() {
     guard(fn: (() => Promise<boolean>) | null) { guardRef.current = fn; },
   }), [pop, reload]);
 
+  // Ilova ochilgandagi birinchi sahifa animatsiyasiz, darhol chiqadi (app/motion.css: data-first). Boshqa sahifaga o‘tilgach, animatsiya qaytadi.
+  const [first, setFirst] = useState(true);
+  const opened = useRef(stack.at(-1));
+  useLayoutEffect(() => { if (tab !== "home" || stack.at(-1) !== opened.current) setFirst(false); }, [tab, stack]);
+
   useEffect(() => {
     if (!supports("6.1")) return;
     const back = tg()!.BackButton;
@@ -131,7 +136,7 @@ function Shell() {
   const pendingFixes = home.units.flatMap((u) => u.lessons).filter((l) => l.homework_status === "revise").length;
 
   return (
-    <AppContext value={{ home, ...actions }}><div className="shell">
+    <AppContext value={{ home, ...actions }}><div className="shell" data-first={first || undefined}>
       {route ? (
         <main className={`screen sub r-${route.name === "voice" && route.lesson ? "say" : route.name}`} key={stack.length + JSON.stringify({ ...route, tab: "" })}>
           {route.name === "lesson" && <LessonScreen id={route.id} initial={route.tab} onPart={(p) => { route.tab = p; /* mashqdan qaytganda shu bo‘lim ochiladi */ }} />}
