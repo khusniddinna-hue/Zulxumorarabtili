@@ -241,7 +241,7 @@ export function ProfileTab() {
         <Segmented value={theme} options={[["light", "Yorug‘"], ["dark", "Tungi"], ["auto", "Telegram’dagidek"]]} onChange={(v) => { setTheme(v); saveTheme(v); }} /></section>
       <section className="card col theme"><span><h3>Animatsiya</h3>
         <span className="muted small">{motion === "on" ? "Tugma va sahifalar harakat bilan ochiladi" : motion === "off" ? "Ilova harakatsiz ishlaydi"
-          : { on: "Hozir yoqilgan, qurilma sozlamasiga ergashadi", slow: "Telefon sekinlashmasligi uchun kamaytirilgan. To‘liq ko‘rish uchun “Yoqilgan”ni tanlang", off: "Qurilmangizda animatsiya o‘chirilgan. Ilovada ko‘rish uchun “Yoqilgan”ni tanlang" }[deviceMotion()]}</span></span>
+          : { on: "Hozir yoqilgan, qurilma sozlamasiga ergashadi", slow: "Telefon sekinlashmasligi uchun kamaytirilgan. To‘liq ko‘rish uchun “Yoqilgan”ni tanlang", calm: "Qurilmangizda harakatlar o‘chirilgan, shuning uchun ilova sokin. To‘liq ko‘rish uchun “Yoqilgan”ni tanlang" }[deviceMotion()]}</span></span>
         <Segmented value={motion} options={[["on", "Yoqilgan"], ["off", "O‘chiq"], ["auto", "Qurilmadagidek"]]} onChange={(v) => { setMotion(v); saveMotion(v); }} /></section>
       <div className="duo"><Certificates /><Invite /></div>
       {user.role === "admin" && <button className="btn phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}

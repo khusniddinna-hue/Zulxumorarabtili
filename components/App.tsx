@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, inviteCode, supports, tg } from "@/lib/telegram";
-import { watchMotion } from "@/lib/motion";
+import { watchMotion, watchMouse } from "@/lib/motion";
 import { applyTheme } from "@/lib/theme";
 import type { Home } from "@/lib/types";
 import { APP_GLYPH, APP_NAME } from "@/lib/brand";
@@ -38,6 +38,7 @@ function startRoute(): Route[] {
 export default function App() {
   const [inside, setInside] = useState<boolean | null>(null);
   useEffect(watchMotion, []);
+  useEffect(watchMouse, []);
   useEffect(() => {
     const app = tg();
     setInside(!!app?.initData);

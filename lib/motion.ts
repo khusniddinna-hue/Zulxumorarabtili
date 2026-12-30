@@ -14,8 +14,8 @@ export function savedMotion(): Motion {
   } catch { return "auto"; }
 }
 
-/** "Qurilmadagidek" tanlansa nima bo‘ladi: on (hammasi), slow (faqat bosish effekti), off (harakatsiz). */
-export const deviceMotion = () => (calm().matches ? "off" : weak() ? "slow" : "on");
+/** "Qurilmadagidek" tanlansa nima bo‘ladi: on (hammasi), slow (faqat bosish effekti), calm (faqat rang va xiralashish). */
+export const deviceMotion = () => (calm().matches ? "calm" : weak() ? "slow" : "on");
 
 /** motion.css shu data-motion belgisiga qaraydi. */
 export function applyMotion() {
@@ -34,4 +34,15 @@ export function watchMotion() {
   applyMotion();
   media.addEventListener("change", applyMotion);
   return () => media.removeEventListener("change", applyMotion);
+}
+
+/** Haqiqiy kursor bormi: html[data-mouse]. Barmoq tekkanda olinadi, aks holda hover telefonda "yopishib" qoladi. */
+export function watchMouse() {
+  const see = (e: PointerEvent) => {
+    const root = document.documentElement, mouse = e.pointerType === "mouse";
+    if (mouse !== root.hasAttribute("data-mouse")) root.toggleAttribute("data-mouse", mouse);
+  };
+  window.addEventListener("pointermove", see, { passive: true });
+  window.addEventListener("pointerdown", see, { passive: true });
+  return () => { window.removeEventListener("pointermove", see); window.removeEventListener("pointerdown", see); };
 }
