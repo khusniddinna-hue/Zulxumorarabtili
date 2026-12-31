@@ -26,7 +26,7 @@ Vercel'dagi muhit o'zgaruvchilari (faqat Production):
 | `CLICK_*`, `PAYME_*` | Ixtiyoriy, shartnomadan keyin egasi kiritadi (`.env.example`) |
 | `CRON_SECRET` | Ixtiyoriy: bo'lmasa, kunlik eslatma faqat 18:00–21:00 orasida ishlaydi |
 
-Supabase loyihasi: `zujzqgrizfmnqvyrgteg` (`eu-west-1`). `db/supabase.sql` unga qo'llangan. Ilova `app` degan alohida baza foydalanuvchisi bilan ulanadi (jadvallar egasi ham u), `postgres` paroli hech qayerda ishlatilmaydi. `app` parolini almashtirish: `alter role app password '...'`, so'ng Vercel'da `DATABASE_URL` ni yangilab, qayta deploy qilish. Fayl ombori kaliti bot tokenidan hosil qilinadi (`filesKey`), xeshini build bazaga yozadi. O'qituvchilar `teachers` jadvalida (username, kichik harflarda); sinov uchun `ADMIN_USERNAMES` ham ishlaydi.
+Supabase loyihasi: `zujzqgrizfmnqvyrgteg` (`eu-west-1`). `db/supabase.sql` va `db/supabase-materials.sql` unga qo'llangan. Ilova `app` degan alohida baza foydalanuvchisi bilan ulanadi (jadvallar egasi ham u), `postgres` paroli hech qayerda ishlatilmaydi. `app` parolini almashtirish: `alter role app password '...'`, so'ng Vercel'da `DATABASE_URL` ni yangilab, qayta deploy qilish. Fayl ombori kaliti bot tokenidan hosil qilinadi (`filesKey`), xeshini build bazaga yozadi. O'qituvchilar `teachers` jadvalida (username, kichik harflarda); sinov uchun `ADMIN_USERNAMES` ham ishlaydi.
 
 Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hududida, chunki baza Irlandiyada.
 
@@ -52,6 +52,7 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 - Taklif havolasi: `t.me/BOT?start=KOD`, bot uni ilovaga `?invite=KOD` qilib uzatadi (`r` do'st, `g` guruh).
 - `lib/brand.ts`: ilova nomi. `db/schema.sql`: jadvallar (takror ishga tushirish xavfsiz). `db/content.mjs`: boshlang'ich darslar, faqat bo'sh bazaga yoziladi.
 - O'quvchi faolligi (`Student.tsx`, `GET /api/admin/students/ID`): ovoz oxirigacha yangrasa, `lib/speech.ts` uni `lib/listens.ts` navbatiga qo'shadi, u `/api/listen` ga to'plab yuboradi va `listens` jadvalida kun bo'yicha sanaladi. Eshitishga ball berilmaydi, o'qituvchining eshitgani sanalmaydi. Yangi mashq ekrani `usePractising()` ni chaqirsin ("mashqda eshitgan" hisobi). Dars qilgan kunlar `study_days` da: `award` va `/api/listen` yozadi.
+- Dars fayllari (PDF, Word...): `lib/materials.ts` (turlari, 20 MB), `Materials.tsx`, `lesson_files` jadvali, yopiq `materials` bucket (`db/supabase-materials.sql`). Fayl Vercel cheklovidan (4,5 MB) katta bo'lishi mumkin, shuning uchun brauzer uni bir martalik imzoli manzilga o'zi yuboradi, keyin server biriktiradi. Havolasini faqat `loadLesson` beradi (`assertLesson` dan keyin). HTML va SVG qabul qilmang.
 - Ball: `xp_log` da `(user_id, ref)` yagona, bir ish uchun ball ikki marta berilmaydi.
 
 ## Arabcha matn

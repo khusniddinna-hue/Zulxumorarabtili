@@ -18,6 +18,7 @@ const paths = {
   expand: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5", shrink: "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5",
   lock: "M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3", share: "M12 15V4M8 7.5L12 4l4 3.5M6 12v8h12v-8",
   upload: "M12 15.5V4.5M7.5 9L12 4.5 16.5 9M5 15v4h14v-4",
+  download: "M12 4.5v11M7.5 11L12 15.5 16.5 11M5 15v4h14v-4",
   eye: "M3 12c2-4 5.5-6 9-6s7 2 9 6c-2 4-5.5 6-9 6s-7-2-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
 };
 export type IconName = keyof typeof paths;

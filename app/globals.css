@@ -178,6 +178,12 @@ button.item:active { background: var(--sunken); }
 .phrase.short > .ar { grid-column: 2; grid-row: 1; padding-right: 0; }
 .word { display: flex; align-items: center; gap: 12px; }
 .words .item { min-height: 72px; }
+.file h3 { overflow-wrap: anywhere; }
+.file-ext { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--sunken); color: var(--muted); font-size: 12.5px; font-weight: 800; }
+.file-ext:is([data-kind="doc"], [data-kind="jpg"], [data-kind="png"]) { background: var(--main-soft); color: var(--main-ink); }
+.file-ext[data-kind="pdf"] { background: var(--bad-soft); color: var(--bad); }
+.file-ext[data-kind="ppt"] { background: var(--gold-soft); color: var(--gold-ink); }
+.file-ext[data-kind="xls"] { background: var(--jade-soft); color: var(--jade); }
 .letters { display: grid; gap: 10px; }
 .letter { display: grid; gap: 8px; background: var(--bg); border-radius: 22px; padding: 12px 14px; color: var(--ink); }
 .letter .star { --tint: var(--surface); }

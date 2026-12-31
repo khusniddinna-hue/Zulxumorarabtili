@@ -5,6 +5,7 @@ import { HttpError } from "@/lib/auth";
 import { broadcast } from "@/lib/bot";
 import { db } from "@/lib/db";
 import { adminRoute, intParam, required, text } from "@/lib/route";
+import { deleteFiles } from "@/lib/storage";
 import type { Question, Word } from "@/lib/types";
 
 export const maxDuration = 300; // ko‘p o‘quvchiga xabar yuborishga vaqt kerak
@@ -73,5 +74,8 @@ export const PUT = adminRoute(async ({ req, params }) => {
 });
 
 export const DELETE = adminRoute(async ({ params }) => {
-  await db()`delete from lessons where id = ${intParam(params.id)}`;
+  const id = intParam(params.id), sql = db();
+  const files = await sql<{ key: string }[]>`select key from lesson_files where lesson_id = ${id}`;
+  await sql`delete from lessons where id = ${id}`;
+  await deleteFiles(files.map((f) => f.key));
 });

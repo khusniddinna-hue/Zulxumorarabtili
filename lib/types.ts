@@ -22,13 +22,15 @@ export type Word = {
 export type Question = { id: number; prompt: string; options: string[]; answer: number; explanation: string };
 export type SubmissionStatus = "pending" | "accepted" | "revise";
 export type Attachment = { url: string; type: string };
+/** Dars fayli: PDF, Word... `id` bilan o‘chiriladi. */
+export type Material = { id: number; name: string; size: number; url: string };
 export type Submission = {
   id: number; lesson_id: number; note: string; files: Attachment[]; status: SubmissionStatus;
   score: number | null; feedback: string; submitted_at: string;
 };
 export type Lesson = {
   id: number; unit_id: number; title: string; arabic: string; summary: string; video_url: string; body: string;
-  homework: string; published: boolean; announced: boolean; audio: Record<string, string>; words: Word[]; questions: Question[]; submission: Submission | null;
+  homework: string; published: boolean; announced: boolean; audio: Record<string, string>; words: Word[]; questions: Question[]; files: Material[]; submission: Submission | null;
   viewed: boolean; completed: boolean; quiz_best: number | null;
 };
 export type Reward = { xp: number; streak: number };
