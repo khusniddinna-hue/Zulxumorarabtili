@@ -21,6 +21,7 @@ export async function award(userId: string, ref: string, amount: number): Promis
                       when last_active = ${TODAY()} - 1 then streak + 1 else 1 end),
         last_active = ${TODAY()}
       where id = ${userId} returning streak`;
+    await tx`insert into study_days (user_id, day) values (${userId}, ${TODAY()}) on conflict do nothing`;
     return { xp, streak: u.streak as number };
   });
 }

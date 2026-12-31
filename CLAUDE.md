@@ -51,6 +51,7 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 - Sertifikat: `lib/certificate.ts` SVG chizadi, `@resvg/resvg-js` PNG qiladi (`next/og` arabcha harflarni ulamaydi). Shriftlari `assets/fonts` da.
 - Taklif havolasi: `t.me/BOT?start=KOD`, bot uni ilovaga `?invite=KOD` qilib uzatadi (`r` do'st, `g` guruh).
 - `lib/brand.ts`: ilova nomi. `db/schema.sql`: jadvallar (takror ishga tushirish xavfsiz). `db/content.mjs`: boshlang'ich darslar, faqat bo'sh bazaga yoziladi.
+- O'quvchi faolligi (`Student.tsx`, `GET /api/admin/students/ID`): ovoz oxirigacha yangrasa, `lib/speech.ts` uni `lib/listens.ts` navbatiga qo'shadi, u `/api/listen` ga to'plab yuboradi va `listens` jadvalida kun bo'yicha sanaladi. Eshitishga ball berilmaydi, o'qituvchining eshitgani sanalmaydi. Yangi mashq ekrani `usePractising()` ni chaqirsin ("mashqda eshitgan" hisobi). Dars qilgan kunlar `study_days` da: `award` va `/api/listen` yozadi.
 - Ball: `xp_log` da `(user_id, ref)` yagona, bir ish uchun ball ikki marta berilmaydi.
 
 ## Arabcha matn

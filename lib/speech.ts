@@ -1,5 +1,6 @@
 "use client";
 import { soundKey } from "./arabic";
+import { heard } from "./listens";
 import machine from "./voice.json";
 
 const MACHINE = machine as Record<string, string>; // matn -> public/voice dagi tayyor (sun’iy) ovoz fayli
@@ -30,17 +31,18 @@ export function hush() {
 }
 
 /** Ovoz tugagach (yoki to‘xtatilgach) true, ochilmasa false. */
-const playFile = (src: string) => new Promise<boolean>((done) => {
+const playFile = (src: string, onEnd?: () => void) => new Promise<boolean>((done) => {
   const audio = new Audio(src);
   player = audio;
-  audio.onended = audio.onpause = () => done(true);
+  audio.onpause = () => done(true);
+  audio.onended = () => { done(true); onEnd?.(); }; // to‘xtatib qo‘yilgan ovozda "ended" bo‘lmaydi
   audio.onerror = () => done(false);
   audio.play().catch((e) => done((e as Error).name === "AbortError"));
 });
 
 async function playText(id: number, text: string) {
   for (const src of sources(text)) {
-    if (await playFile(src)) return true;
+    if (await playFile(src, heard(soundKey(text), !src.startsWith("/voice/")))) return true;
     if (id !== run) return true;
   }
   return false;

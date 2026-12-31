@@ -8,11 +8,12 @@ export class ApiError extends Error {
   constructor(message: string, public entry?: Entry) { super(message); }
 }
 
-export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown; keepalive?: boolean } = {}): Promise<T> {
   const form = init.body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(`/api/${path}`, {
+      keepalive: init.keepalive,
       method: init.method ?? (init.body === undefined ? "GET" : "POST"),
       headers: { Authorization: `tma ${tg()?.initData ?? ""}`, ...(init.body !== undefined && !form && { "Content-Type": "application/json" }) },
       body: form ? (init.body as FormData) : init.body === undefined ? undefined : JSON.stringify(init.body),
