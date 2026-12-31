@@ -7,6 +7,7 @@ import { Icon } from "./icons";
 import { videoSource } from "./Lesson";
 import { isArabic, lessonTexts, soundKey, type Voiced } from "@/lib/arabic";
 import { cleanVoice, dropTeacherAudio, hasMachineVoice, setTeacherAudio } from "@/lib/speech";
+import { MaterialsEditor } from "./Materials";
 import Recorder from "./Recorder";
 import { Ar, Header, Loading, Mixed, Segmented, Sheet, Sound, useAction, useApp } from "./ui";
 
@@ -95,6 +96,7 @@ export default function Editor({ lesson }: { lesson: number }) {
         <label className="field">Qisqa tavsif<input value={l.summary} maxLength={300} onChange={(e) => set({ summary: e.target.value })} /></label>
         <label className="field">Video havolasi<input type="url" inputMode="url" value={l.video_url} placeholder="https://youtu.be/..." onChange={(e) => set({ video_url: e.target.value.trim() })} />
           <small>{videoOk ? "YouTube’ga \"Unlisted\" (havola orqali) qilib yuklang va havolasini shu yerga qo‘ying." : "Bu havola ilova ichida ochilmaydi, tugma bo‘lib ko‘rinadi. YouTube havolasi qulayroq."}</small></label>
+        <MaterialsEditor lesson={lesson} files={l.files} onChange={(files) => setL((x) => x && { ...x, files })} />
         <label className="field">Dars matni<textarea rows={12} value={l.body} onChange={(e) => set({ body: e.target.value })} />
           <small>Sarlavha: ## Sarlavha. Ro‘yxat: - band. Qalin: **so‘z**. Misol: بَاب | bāb | eshik. Harflar kartochkasi: @ ب ت ث</small></label>
         <label className="field">Uyga vazifa<textarea value={l.homework} onChange={(e) => set({ homework: e.target.value })} /><small>Bo‘sh qoldirsangiz, darsda vazifa bo‘lmaydi.</small></label>
@@ -125,7 +127,7 @@ export default function Editor({ lesson }: { lesson: number }) {
 
       {asking && <Sheet onClose={() => setAsking(null)}>
         <h2>{asking === "leave" ? "O‘zgarishlar saqlanmadi" : "Dars butunlay o‘chirilsinmi?"}</h2>
-        <p className="muted">{asking === "leave" ? "Chiqsangiz, kiritgan o‘zgarishlaringiz yo‘qoladi." : "Darsning so‘zlari, testlari va o‘quvchilar topshirgan vazifalari ham o‘chadi. Buni qaytarib bo‘lmaydi."}</p>
+        <p className="muted">{asking === "leave" ? "Chiqsangiz, kiritgan o‘zgarishlaringiz yo‘qoladi." : "Darsning so‘zlari, testlari, fayllari va o‘quvchilar topshirgan vazifalari ham o‘chadi. Buni qaytarib bo‘lmaydi."}</p>
         <button className="btn soft" disabled={busy} onClick={asking === "leave" ? leave : remove}>{asking === "leave" ? "Saqlamasdan chiqish" : "Ha, o‘chirish"}</button>
         <button className="btn plain" onClick={() => setAsking(null)}>{asking === "leave" ? "Tahrirlashda davom etish" : "Yo‘q, qolsin"}</button></Sheet>}
 

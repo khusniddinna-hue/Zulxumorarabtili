@@ -7,6 +7,7 @@ import { haptic, tg } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import Homework from "./Homework";
 import { Icon } from "./icons";
+import { Materials } from "./Materials";
 import { PracticeTiles } from "./Practice";
 import { Ar, Banner, Header, Loading, Mixed, Segmented, Sheet, Sound, Star, useAction, useApp, usePlaying, useSpeak } from "./ui";
 import { writable } from "./Writing";
@@ -47,7 +48,8 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
       {part === "lesson" && <div className={`split${l.words.length ? "" : " solo"}`}>
         <div className="split-main">
           {l.video_url && <Video url={l.video_url} title={l.title} />}
-          {l.body ? <article className="card"><Prose text={l.body} /></article> : !l.video_url && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
+          {l.body ? <article className="card"><Prose text={l.body} /></article> : !l.video_url && !l.files.length && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
+          {l.files.length > 0 && <Materials files={l.files} />}
           <button className="btn" disabled={busy} onClick={finish}>
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
           </button>
