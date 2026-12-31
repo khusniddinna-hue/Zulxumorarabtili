@@ -238,3 +238,28 @@ alter table certificates enable row level security;
 -- Ustun qo'shilgan paytda bazada bor odamlarning hammasi approved bo'ladi, keyin kelganlar new dan boshlaydi.
 alter table users add column if not exists entry text not null default 'approved' check (entry in ('new', 'pending', 'approved', 'denied'));
 alter table users alter column entry set default 'new';
+
+-- Ovoz eshitish hisobi: kun, matn va ovoz turi bo'yicha necha marta oxirigacha yangragani (app/api/listen).
+create table if not exists listens (
+  user_id bigint not null references users(id) on delete cascade,
+  day date not null,
+  text text not null,          -- audios.text bilan bir xil kalit (soundKey)
+  teacher boolean not null,    -- true: o'qituvchi ovozi, false: sun'iy ovoz
+  practice boolean not null,   -- true: mashq yoki kartochkada, false: o'zi bosib eshitgan
+  count int not null,
+  primary key (user_id, day, text, teacher, practice)
+);
+alter table listens enable row level security;
+
+-- Dars qilgan kunlar: lib/xp.ts dagi award va ovoz eshitish yozadi.
+create table if not exists study_days (
+  user_id bigint not null references users(id) on delete cascade,
+  day date not null,
+  primary key (user_id, day)
+);
+alter table study_days enable row level security;
+-- Oldingi kunlar ball tarixidan tiklanadi (o'qituvchi bahosi va taklif bali o'quvchining o'z ishi emas).
+insert into study_days (user_id, day)
+  select distinct user_id, (created_at at time zone 'Asia/Tashkent')::date from xp_log
+  where ref not like 'score:%' and ref not like 'invite:%'
+  on conflict do nothing;

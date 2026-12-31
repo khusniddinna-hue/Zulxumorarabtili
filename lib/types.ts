@@ -39,3 +39,15 @@ export type PracticeWord = Pick<Word, "id" | "arabic" | "translit" | "translatio
 export type PracticeData = { words: PracticeWord[]; pool: PracticeWord[]; letters: string[]; audio: Record<string, string> };
 export type VoiceItem = { text: string; translit: string; translation: string; kind: "letter" | "word" | "phrase" | "sound"; audio: string | null };
 export type VoiceLesson = { id: number; title: string; arabic: string; items: VoiceItem[] };
+/** teacher: shundan o‘qituvchi ovozi; practice: shundan mashq va kartochkada; days: dars qilgan kunlari. */
+export type ActivityPeriod = { listens: number; texts: number; teacher: number; practice: number; days: number };
+export type Activity = {
+  user: Pick<User, "id" | "first_name" | "last_name" | "username" | "photo_url"> & { last_seen: string };
+  today: ActivityPeriod; week: ActivityPeriod; all: ActivityPeriod;
+  days: { day: string; studied: boolean; listens: number }[];
+  since: string | null; // eshitish hisobi boshlangan kun
+  lessons: {
+    id: number; title: string; arabic: string; viewed: boolean; completed: boolean; quiz_best: number | null; has_quiz: boolean;
+    has_homework: boolean; homework_status: SubmissionStatus | null; score: number | null; texts: number; heard: number; listens: number;
+  }[];
+};

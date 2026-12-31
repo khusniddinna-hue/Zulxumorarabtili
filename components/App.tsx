@@ -16,6 +16,7 @@ import LessonScreen from "./Lesson";
 import Pay from "./Pay";
 import Practice from "./Practice";
 import Quiz from "./Quiz";
+import StudentScreen from "./Student";
 import Splash from "./Splash";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
 import Voice from "./Voice";
@@ -131,7 +132,7 @@ function Shell() {
   };
   const top = stack.at(-1);
   const route: Route | undefined = top && isLocked(top) ? { name: "pay" } : top;
-  const inAdmin = stack.some((r) => ["admin", "edit", "voice", "group"].includes(r.name));
+  const inAdmin = stack.some((r) => ["admin", "edit", "voice", "group", "student"].includes(r.name));
   // Kompyuterda menyu ichki sahifalarda ham ko‘rinadi: saqlanmagan o‘zgarish bo‘lsa, avval so‘raladi.
   const leave = async (then: () => void) => {
     if (guardRef.current && !(await guardRef.current())) return;
@@ -150,6 +151,7 @@ function Shell() {
           {route.name === "practice" && <Practice kind={route.kind} lesson={route.lesson} word={route.word} />}
           {route.name === "admin" && <Admin initial={route.tab} />}
           {route.name === "group" && <GroupScreen id={route.id} />}
+          {route.name === "student" && <StudentScreen id={route.id} />}
           {route.name === "pay" && <Pay />}
           {route.name === "voice" && <Voice pick={route.lesson} />}
           {route.name === "edit" && <Editor lesson={route.lesson} />}

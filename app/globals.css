@@ -131,6 +131,12 @@ button.item:active { background: var(--sunken); }
 /* Ball ustuni: tepasi (--cap) tekis, undan pasti qiya chiziqli */
 .week .on i, .bar { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / var(--stripe)) 5px 10px); background-position: 0 var(--cap); background-repeat: no-repeat; }
 .week .today { color: var(--ink); font-weight: 700; }
+/* O‘quvchi faolligi: kun ostidagi yashil nuqta */
+.week.days > div { height: 144px; }
+.week.days > div::after { content: ""; width: 6px; height: 6px; margin: 0 auto; border-radius: 50%; flex: none; }
+.week.days > .did::after { background: var(--jade); }
+.week-line { display: block; color: var(--main-ink); font-weight: 600; }
+.week-line.none { color: var(--bad); }
 .unit-head { display: flex; align-items: center; gap: 10px; padding: 8px 4px 0; }
 .unit-head .ar { color: var(--main-ink); line-height: 1.4; }
 

@@ -12,7 +12,7 @@ export type Route =
   | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
   | { name: "practice"; kind: PracticeKind; lesson?: number; word?: number }
   | { name: "admin"; tab?: "homework" | "lessons" | "students" | "groups" | "pay" | "bot" } | { name: "edit"; lesson: number }
-  | { name: "pay" } | { name: "group"; id: number }
+  | { name: "pay" } | { name: "group"; id: number } | { name: "student"; id: string }
   | { name: "voice"; lesson?: number | "all" };
 export type Tab = "home" | "words" | "homework" | "rank" | "profile";
 
