@@ -56,9 +56,10 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 - Video va listening hisobi: ijroni `Media.tsx` kuzatadi (YouTube'ni rasmiy IFrame API orqali), `lib/watch.ts` sanaydi va `/api/watch` ga to'plab yuboradi, `media_views` jadvalida kun bo'yicha turadi. 10 soniya o'ynasa 1 marta, 90 foizi o'ynasa "oxirigacha"; surib o'tkazilgan joy kirmaydi. Google Drive va boshqa saytlarda faqat ochilgani bilinadi (`onlyOpens`). Kaliti `lib/media.ts` dagi `videoKey` / `listeningKey`: shaklini o'zgartirsangiz, eski hisob yo'qoladi. Yangi joyda video yoki listening chiqarsangiz, `Media` dan foydalaning. O'qituvchi sahifasi `Watch.tsx`.
 - Listening (`listenings` jadvali, `Listening.tsx`): yuklangan audio (`materials` bucket, 20 MB, `db/supabase-listening.sql` qo'llangan bo'lishi shart) yoki havola.
 - Dars fayllari (PDF, Word...): `lib/materials.ts` (turlari, 20 MB), `Materials.tsx`, `lesson_files` jadvali, yopiq `materials` bucket (`db/supabase-materials.sql`). Fayl Vercel cheklovidan (4,5 MB) katta bo'lishi mumkin, shuning uchun brauzer uni bir martalik imzoli manzilga o'zi yuboradi, keyin server biriktiradi. Havolasini faqat `loadLesson` beradi (`assertLesson` dan keyin). HTML va SVG qabul qilmang.
-- Ustozning ovozli izohi va javobi: `VoiceNote.tsx` yozadi (2 daqiqagacha, `cleanVoice` WAV qiladi), `fields` (`lib/route.ts`) qabul qiladi, `Playback` (`ui.tsx`) o'ynatadi. Botdan kelgan ovoz OGG bo'ladi: telefon ochmasa, `oggToWav` o'zi aylantiradi.
+- Ustozning ovozli izohi va javobi: `VoiceNote.tsx` yozadi (2 daqiqagacha, `cleanVoice` MP3 qiladi), `fields` (`lib/route.ts`) qabul qiladi, `Playback` (`ui.tsx`) o'ynatadi. Botdan kelgan ovoz OGG bo'ladi: telefon ochmasa, `oggToWav` o'zi aylantiradi.
 - Test xatolari: `lib/mistakes.ts`, `question_answers` jadvali. `first_*` birinchi javob ("Qiyin savollar" shundan), `open` tuzatilmagan xato ("Xatolarim", `Mistakes.tsx`). Savolning varianti yoki javobi o'zgarsa, eski javoblar o'chadi.
 - Savol-javob: `lib/asks.ts`, `asks` jadvali. Ilova va bot javobi bitta `answerAsk` orqali o'tadi. Bot xabari qaysi savolniki ekani `ask_messages` da, matndan qidirmang. Botda faqat birinchi javob qabul qilinadi, o'zgartirish ilovada. Hammaga ochilgan savolda o'quvchi ismini bermang.
+- Ovozni siqish (`lib/speech.ts`): telefonning o'zida MP3 qilinadi (`wasm-media-encoders`, 24 kHz). O'qituvchining 30 soniyagacha yozuvi 64 kbit/s, uzuni 40; o'quvchi vazifasi 40 (`packVoice`). 40 dan pasaytirmang: 32 da s, sh, x kabi tovushlarning yuqori qismi yo'qoladi. Kutubxona ishlamasa, o'qituvchiniki WAV, o'quvchiniki asl holicha ketadi. Botdan kelgan OGG allaqachon siqilgan, unga tegilmaydi.
 - Ball: `xp_log` da `(user_id, ref)` yagona, bir ish uchun ball ikki marta berilmaydi.
 
 ## Arabcha matn
@@ -69,7 +70,7 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 
 ## Ovoz
 
-Tartib (`lib/speech.ts`): o'qituvchi yozgan ovoz (`audios` jadvali, kalit matnning o'zi), keyin `public/voice` dagi sun'iy ovoz. O'qituvchi hammasini ketma-ket `Voice.tsx` sahifasida yozadi (Boshqaruv, Darslar, Ovoz yozish), yozuv yuklashdan oldin WAV qilinadi (`cleanVoice`), shunda Android'da yozilgani iPhone'da ham eshitiladi. Ikkalasi bo'lmasa, ilova ovoz yo'qligini aytadi. **Qur'on oyatlariga sun'iy ovoz qo'ymang**: ularni faqat o'qituvchi yozadi. Sun'iy ovoz faqat alifbo bo'limi uchun `scripts/voice.py` bilan yaratilgan (Supertonic 3 modeli).
+Tartib (`lib/speech.ts`): o'qituvchi yozgan ovoz (`audios` jadvali, kalit matnning o'zi), keyin `public/voice` dagi sun'iy ovoz. O'qituvchi hammasini ketma-ket `Voice.tsx` sahifasida yozadi (Boshqaruv, Darslar, Ovoz yozish), yozuv yuklashdan oldin MP3 qilinadi (`cleanVoice`), shunda Android'da yozilgani iPhone'da ham eshitiladi. Ikkalasi bo'lmasa, ilova ovoz yo'qligini aytadi. **Qur'on oyatlariga sun'iy ovoz qo'ymang**: ularni faqat o'qituvchi yozadi. Sun'iy ovoz faqat alifbo bo'limi uchun `scripts/voice.py` bilan yaratilgan (Supertonic 3 modeli).
 
 ## Bot xabarlari
 
