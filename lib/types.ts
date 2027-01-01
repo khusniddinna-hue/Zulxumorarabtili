@@ -27,13 +27,24 @@ export type SubmissionStatus = "pending" | "accepted" | "revise";
 export type Attachment = { url: string; type: string };
 /** Dars fayli: PDF, Word... `id` bilan o‘chiriladi. */
 export type Material = { id: number; name: string; size: number; url: string };
+/** Darsning listening qismi: yuklangan audio (`file`) yoki havola. */
+export type Listening = { id: number; title: string; url: string; size: number; file: boolean };
+/** Darsdagi video yoki listening. `opens`: ichida nima ketayotgani ko‘rinmaydi, faqat ochilgani sanaladi. */
+export type LessonMedia = { key: string; kind: "video" | "listening"; title: string; opens: boolean };
+/** plays: necha marta qo‘ygan; full: shundan oxirigacha; seconds: haqiqatda o‘ynagan vaqti. */
+export type Views = { plays: number; full: number; seconds: number };
+export type WatchLesson = { id: number; title: string; arabic: string; students: number; media: (LessonMedia & { seen: number })[] };
+export type WatchDetail = {
+  title: string; media: LessonMedia[];
+  students: (Pick<User, "id" | "first_name" | "last_name" | "photo_url"> & { group: string | null; views: Record<string, Views & { last: string }> })[];
+};
 export type Submission = {
   id: number; lesson_id: number; note: string; files: Attachment[]; status: SubmissionStatus;
   score: number | null; feedback: string; voice: Attachment | null; submitted_at: string;
 };
 export type Lesson = {
   id: number; unit_id: number; title: string; arabic: string; summary: string; video_url: string; body: string;
-  homework: string; published: boolean; announced: boolean; audio: Record<string, string>; words: Word[]; questions: Question[]; files: Material[]; submission: Submission | null;
+  homework: string; published: boolean; announced: boolean; audio: Record<string, string>; words: Word[]; questions: Question[]; files: Material[]; listenings: Listening[]; submission: Submission | null;
   viewed: boolean; completed: boolean; quiz_best: number | null;
 };
 /** O‘quvchining dars bo‘yicha savoli. `mine`: o‘ziniki, qolganlari hammaga ochilgan (ismsiz). */
@@ -48,8 +59,9 @@ export type PracticeWord = Pick<Word, "id" | "arabic" | "translit" | "translatio
 export type PracticeData = { words: PracticeWord[]; pool: PracticeWord[]; letters: string[]; audio: Record<string, string> };
 export type VoiceItem = { text: string; translit: string; translation: string; kind: "letter" | "word" | "phrase" | "sound"; audio: string | null };
 export type VoiceLesson = { id: number; title: string; arabic: string; items: VoiceItem[] };
-/** teacher: shundan o‘qituvchi ovozi; practice: shundan mashq va kartochkada; days: dars qilgan kunlari. */
-export type ActivityPeriod = { listens: number; texts: number; teacher: number; practice: number; days: number };
+/** teacher: shundan o‘qituvchi ovozi; practice: shundan mashq va kartochkada; days: dars qilgan kunlari;
+ *  videos, listenings: necha marta ko‘rgan va eshitgan, seconds: ikkalasiga ketgan vaqt. */
+export type ActivityPeriod = { listens: number; texts: number; teacher: number; practice: number; days: number; videos: number; listenings: number; seconds: number };
 export type Activity = {
   user: Pick<User, "id" | "first_name" | "last_name" | "username" | "photo_url"> & { last_seen: string };
   today: ActivityPeriod; week: ActivityPeriod; all: ActivityPeriod;
@@ -58,5 +70,6 @@ export type Activity = {
   lessons: {
     id: number; title: string; arabic: string; viewed: boolean; completed: boolean; quiz_best: number | null; has_quiz: boolean;
     has_homework: boolean; homework_status: SubmissionStatus | null; score: number | null; texts: number; heard: number; listens: number;
+    media: (LessonMedia & Views)[];
   }[];
 };

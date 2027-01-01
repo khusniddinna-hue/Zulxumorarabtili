@@ -4,10 +4,11 @@ import { api } from "@/lib/client";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Lesson, Question, Word } from "@/lib/types";
 import { Icon } from "./icons";
-import { videoSource } from "./Lesson";
 import { isArabic, lessonTexts, soundKey, type Voiced } from "@/lib/arabic";
 import { cleanVoice, dropTeacherAudio, hasMachineVoice, setTeacherAudio } from "@/lib/speech";
+import { onlyOpens } from "@/lib/media";
 import { MaterialsEditor } from "./Materials";
+import { ListeningEditor } from "./Listening";
 import Recorder from "./Recorder";
 import { Ar, Header, Loading, Mixed, Segmented, Sheet, Sound, useAction, useApp } from "./ui";
 
@@ -50,7 +51,8 @@ export default function Editor({ lesson }: { lesson: number }) {
   useEffect(() => { load(); }, [lesson]);
 
   // Saqlanmagan o‘zgarish bilan chiqib ketishdan himoya (oynacha ochiq bo‘lsa, uni Sheet boshqaradi)
-  const sheet = !!(asking || bulk !== null || word || question);
+  const [inner, setInner] = useState(false); // listening oynachasi
+  const sheet = !!(inner || asking || bulk !== null || word || question);
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function Editor({ lesson }: { lesson: number }) {
   const remove = () => run(async () => { await api(`admin/lessons/${lesson}`, { method: "DELETE" }); await refresh(); leave(); });
   const putWord = (w: Word) => { set({ words: l.words.some((x) => x.id === w.id) ? l.words.map((x) => (x.id === w.id ? w : x)) : [...l.words, w] }); setWord(null); };
   const putQuestion = (q: Question) => { set({ questions: l.questions.some((x) => x.id === q.id) ? l.questions.map((x) => (x.id === q.id ? q : x)) : [...l.questions, q] }); setQuestion(null); };
-  const videoOk = !l.video_url || videoSource(l.video_url).kind !== "link";
+  const videoOk = !l.video_url || !onlyOpens(l.video_url);
 
   return (
     <>
@@ -95,7 +97,8 @@ export default function Editor({ lesson }: { lesson: number }) {
         </div>
         <label className="field">Qisqa tavsif<input value={l.summary} maxLength={300} onChange={(e) => set({ summary: e.target.value })} /></label>
         <label className="field">Video havolasi<input type="url" inputMode="url" value={l.video_url} placeholder="https://youtu.be/..." onChange={(e) => set({ video_url: e.target.value.trim() })} />
-          <small>{videoOk ? "YouTube’ga \"Unlisted\" (havola orqali) qilib yuklang va havolasini shu yerga qo‘ying." : "Bu havola ilova ichida ochilmaydi, tugma bo‘lib ko‘rinadi. YouTube havolasi qulayroq."}</small></label>
+          <small>{videoOk ? "YouTube’ga \"Unlisted\" (havola orqali) qilib yuklang va havolasini shu yerga qo‘ying." : "Bu havolada faqat necha marta ochilgani sanaladi. Oxirigacha ko‘rilganini ham bilish uchun YouTube havolasini qo‘ying."}</small></label>
+        <ListeningEditor lesson={lesson} items={l.listenings} onSheet={setInner} onChange={(listenings) => setL((x) => x && { ...x, listenings })} />
         <MaterialsEditor lesson={lesson} files={l.files} onChange={(files) => setL((x) => x && { ...x, files })} />
         <label className="field">Dars matni<textarea rows={12} value={l.body} onChange={(e) => set({ body: e.target.value })} />
           <small>Sarlavha: ## Sarlavha. Ro‘yxat: - band. Qalin: **so‘z**. Misol: بَاب | bāb | eshik. Harflar kartochkasi: @ ب ت ث</small></label>

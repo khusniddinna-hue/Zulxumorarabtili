@@ -77,11 +77,20 @@ export async function materialUpload(lessonId: number, ext: string) {
 }
 
 /** Yuklangan faylning haqiqiy hajmi. Fayl yetib kelmagan bo‘lsa, null. */
-export async function storedSize(key: string) {
+async function storedSize(key: string) {
   const sb = supabase();
   if (!sb) return stat(path.join(LOCAL, key)).then((s) => s.size, () => null);
   const res = await fetch(`${sb.url}/object/authenticated/${bucketOf(key)}/${key}`, { method: "HEAD", headers: sb.headers });
   return res.ok ? Number(res.headers.get("content-length")) : null;
+}
+
+/** Brauzer yuborgan fayl haqiqatan yetib kelganmi va shu darsnikimi. */
+export async function arrivedMaterial(lessonId: number, key: string) {
+  const folder = materialFolder(lessonId);
+  if (!key.startsWith(folder) || !/^[\w-]+\.\w+$/.test(key.slice(folder.length))) throw new HttpError(400, "Noto‘g‘ri so‘rov.");
+  const size = await storedSize(key);
+  if (size === null) throw new HttpError(400, "Fayl yetib kelmadi. Qayta yuklang.");
+  return { key, size };
 }
 
 /** Faqat kompyuterda sinash uchun: Vercel’da fayl to‘g‘ridan-to‘g‘ri Supabase’ga boradi. */

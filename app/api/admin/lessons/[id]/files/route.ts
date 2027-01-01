@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { lessonFiles } from "@/lib/lessons";
 import { materialExt, MATERIALS, MAX_MATERIAL, MAX_MATERIALS } from "@/lib/materials";
 import { adminRoute, intParam, required } from "@/lib/route";
-import { deleteFiles, materialFolder, materialUpload, storedSize } from "@/lib/storage";
+import { arrivedMaterial, deleteFiles, materialUpload } from "@/lib/storage";
 
 async function assertRoom(lesson: number) {
   const [row] = await db()`select (select count(*)::int from lesson_files where lesson_id = l.id) as n from lessons l where id = ${lesson}`;
@@ -25,10 +25,7 @@ export const POST = adminRoute(async ({ req, params }) => {
 /** 2-qadam: fayl yetib kelgach, u darsga biriktiriladi. */
 export const PUT = adminRoute(async ({ req, params }) => {
   const id = intParam(params.id), b = await req.json();
-  const key = String(b.key ?? ""), ext = key.split(".").pop()!;
-  if (!key.startsWith(materialFolder(id)) || !/^[\w-]+\.\w+$/.test(key.slice(materialFolder(id).length))) throw new HttpError(400, "Noto‘g‘ri so‘rov.");
-  const size = await storedSize(key);
-  if (size === null) throw new HttpError(400, "Fayl yetib kelmadi. Qayta yuklang.");
+  const { key, size } = await arrivedMaterial(id, String(b.key ?? "")), ext = key.split(".").pop()!;
   await assertRoom(id);
   // Uzun nomda ham kengaytmasi saqlanadi: usiz telefon faylni ocha olmaydi.
   const name = `${required(b.name, "Fayl nomi", 1000).replace(/\.\w+$/, "").slice(0, 150)}.${ext}`;

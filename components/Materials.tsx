@@ -40,7 +40,7 @@ export function Materials({ files }: { files: Material[] }) {
 }
 
 /** Faylni omborga yuboradi. fetch yuborish foizini aytmaydi, shuning uchun XMLHttpRequest. */
-const send = (url: string, type: string, file: File, onPercent: (n: number) => void) => new Promise<void>((done, fail) => {
+export const send = (url: string, type: string, file: File, onPercent: (n: number) => void) => new Promise<void>((done, fail) => {
   const x = new XMLHttpRequest();
   x.open("PUT", url);
   x.setRequestHeader("Content-Type", type);
