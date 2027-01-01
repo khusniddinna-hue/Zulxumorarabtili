@@ -124,20 +124,20 @@ export function loudness(buffer: AudioBuffer): Loudness | null {
   return { levels: part.map((v, i) => ((part[i - 1] ?? v) + v + (part[i + 1] ?? v)) / 3), seconds: part.length * STEP };
 }
 
-/** Ustoz ovozi shundan uzun yozilmaydi: WAV 4 MB dan oshmasin. */
-export const VOICE_LIMIT = 120;
+/** Ustozning ovozi va o‘quvchining vazifasi shundan uzun yozilmaydi (soniya). */
+export const VOICE_LIMIT = 120, HOMEWORK_LIMIT = 180;
 
-/** Yozuvni WAV qiladi (Android’da yozilgani iPhone’da ham eshitiladi), chetidagi sukunatni kesadi, ovoz balandligini tenglashtiradi. */
-export async function cleanVoice(file: File): Promise<File> {
-  let buffer: AudioBuffer;
+async function decodeFile(file: File) {
   try {
     ctx ??= new AudioContext();
-    buffer = await ctx.decodeAudioData(await file.arrayBuffer());
-  } catch { return file; }
-  if (buffer.duration > VOICE_LIMIT + 1) return file;
-  const rate = buffer.duration > 30 ? 16000 : 24000;
+    return await ctx.decodeAudioData(await file.arrayBuffer());
+  } catch { return null; }
+}
+
+/** Chetidagi sukunatni kesadi, ovoz balandligini tenglashtiradi, bitta kanal qiladi. Ovoz eshitilmasa null. */
+async function trimmed(buffer: AudioBuffer, rate: number) {
   const [a, b] = bounds(buffer);
-  if (b - a < 0.05) throw new Error("Ovoz eshitilmadi. Mikrofonga yaqinroq gapirib, qayta yozing.");
+  if (b - a < 0.05) return null;
   const from = Math.max(0, a - 0.08), length = Math.min(buffer.duration, b + 0.2) - from;
   const off = new OfflineAudioContext(1, Math.ceil(length * rate), rate);
   const src = off.createBufferSource();
@@ -146,17 +146,58 @@ export async function cleanVoice(file: File): Promise<File> {
   src.start(0, from, length);
   const data = (await off.startRendering()).getChannelData(0);
   const gain = Math.min(6, 0.9 / data.reduce((m, v) => Math.max(m, Math.abs(v)), 0.01));
-  return new File([toWav(data, rate, gain)], "ovoz.wav", { type: "audio/wav" });
+  return data.map((v) => v * gain);
 }
 
-function toWav(data: Float32Array, rate: number, gain = 1) {
+const MP3_RATE = 24000;
+
+/** MP3: WAV’dan 6–10 barobar kichik, hamma telefonda ochiladi. Kutubxona (LAME) faqat kerak bo‘lganda yuklanadi. */
+async function toMp3(data: Float32Array, bitrate: 40 | 64) {
+  const { createMp3Encoder } = await import("wasm-media-encoders");
+  const encoder = await createMp3Encoder();
+  encoder.configure({ sampleRate: MP3_RATE, channels: 1, bitrate });
+  const parts: BlobPart[] = [], step = MP3_RATE * 5;
+  for (let at = 0; at < data.length; at += step) {
+    parts.push(encoder.encode([data.subarray(at, at + step)]).slice()); // natija kodlovchining xotirasida turadi: nusxasi olinadi
+    await new Promise((r) => setTimeout(r)); // uzun yozuvda ekran qotib qolmasin
+  }
+  parts.push(encoder.finalize().slice());
+  return new File(parts, "ovoz.mp3", { type: "audio/mpeg" });
+}
+
+/** O‘qituvchi ovozi: tozalanadi va MP3 qilib siqiladi. So‘z va qisqa ibora 64 kbit/s (talaffuz aniq chiqsin), 30 soniyadan uzuni 40 kbit/s. */
+export async function cleanVoice(file: File): Promise<File> {
+  const buffer = await decodeFile(file);
+  if (!buffer || buffer.duration > VOICE_LIMIT + 5) return file;
+  const long = buffer.duration > 30;
+  const data = await trimmed(buffer, MP3_RATE);
+  if (!data) throw new Error("Ovoz eshitilmadi. Mikrofonga yaqinroq gapirib, qayta yozing.");
+  try {
+    return await toMp3(data, long ? 40 : 64);
+  } catch {
+    // MP3 kutubxonasi ishlamasa, WAV: 2 daqiqasi 4 MB ga sig‘ishi uchun uzunining sifati pasayadi.
+    const rate = long ? 16000 : MP3_RATE;
+    return new File([toWav((await trimmed(buffer, rate))!, rate)], "ovoz.wav", { type: "audio/wav" });
+  }
+}
+
+/** O‘quvchining vazifadagi ovozi: MP3 qilib siqiladi. Siqib bo‘lmasa yoki ovoz juda past bo‘lsa, yozuvning o‘zi ketadi: vazifa yuborish to‘xtamasin. */
+export async function packVoice(file: File): Promise<File> {
+  try {
+    const buffer = await decodeFile(file);
+    const data = buffer && buffer.duration <= HOMEWORK_LIMIT + 5 && await trimmed(buffer, MP3_RATE);
+    return data ? await toMp3(data, 40) : file;
+  } catch { return file; }
+}
+
+function toWav(data: Float32Array, rate: number) {
   const view = new DataView(new ArrayBuffer(44 + data.length * 2));
   const ascii = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
   ascii(0, "RIFF"); view.setUint32(4, 36 + data.length * 2, true); ascii(8, "WAVEfmt ");
   view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
   view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
   ascii(36, "data"); view.setUint32(40, data.length * 2, true);
-  data.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v * gain)) * 32767, true));
+  data.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
   return view;
 }
 

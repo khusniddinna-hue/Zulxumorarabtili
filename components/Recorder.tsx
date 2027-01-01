@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { hush } from "@/lib/speech";
+import { HOMEWORK_LIMIT, hush } from "@/lib/speech";
 import { Icon } from "./icons";
 import { useApp } from "./ui";
 
-const LIMIT = 180; // soniya
-
-export default function Recorder({ onDone, label = "Ovoz yozish", disabled, limit = LIMIT, big }: { onDone(f: File): void; label?: string; disabled?: boolean; limit?: number; big?: boolean }) {
+export default function Recorder({ onDone, label = "Ovoz yozish", disabled, limit = HOMEWORK_LIMIT, big }: { onDone(f: File): void; label?: string; disabled?: boolean; limit?: number; big?: boolean }) {
   const { toast } = useApp();
   const [seconds, setSeconds] = useState(-1);
   const rec = useRef<MediaRecorder | null>(null);
@@ -27,7 +25,7 @@ export default function Recorder({ onDone, label = "Ovoz yozish", disabled, limi
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (cancelled.current) return stream.getTracks().forEach((t) => t.stop());
       const mimeType = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((m) => MediaRecorder.isTypeSupported(m));
-      const r = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 48000 });
+      const r = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 96000 });
       const chunks: Blob[] = [];
       r.ondataavailable = (e) => chunks.push(e.data);
       r.onstop = () => {

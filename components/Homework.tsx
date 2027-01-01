@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
+import { packVoice } from "@/lib/speech";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Reward } from "@/lib/types";
 import { Icon } from "./icons";
@@ -78,7 +79,7 @@ export default function Homework({ lesson: l, onSent }: { lesson: Lesson; onSent
         <textarea aria-label="Javob matni" placeholder="Javobni shu yerga yozing" value={note} maxLength={3000} onChange={(e) => setNote(e.target.value)} />
         <div className="wrap">
           <button className="btn soft s" disabled={busy} onClick={() => input.current?.click()}><Icon name="image" size={20} />Rasm qo‘shish</button>
-          <Recorder onDone={(f) => add([f])} disabled={busy} />
+          <Recorder onDone={(f) => run(async () => add([await packVoice(f)]))} disabled={busy} />
           <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
         </div>
         {files.length > 0 && <div className="thumbs">{files.map((f) => (
