@@ -1,6 +1,7 @@
 import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { assertLesson, refreshCompletion } from "@/lib/lessons";
+import { saveAnswers } from "@/lib/mistakes";
 import { intParam, userRoute } from "@/lib/route";
 import { award } from "@/lib/xp";
 
@@ -17,6 +18,7 @@ export const POST = userRoute(async ({ req, user, params }) => {
 
   await sql`insert into lesson_progress (user_id, lesson_id, quiz_best) values (${user.id}, ${id}, ${percent})
     on conflict (user_id, lesson_id) do update set quiz_best = greatest(coalesce(lesson_progress.quiz_best, 0), excluded.quiz_best)`;
+  await saveAnswers(user.id, questions.filter((q) => Number.isInteger(answers[q.id])).map((q) => ({ ...q, picked: answers[q.id] })));
   const completed = await refreshCompletion(user.id, id);
 
   let streak = 0;

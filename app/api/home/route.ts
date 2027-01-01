@@ -1,5 +1,6 @@
 import { freeLessons, getSettings, groupOf, hasAccess, inGroup } from "@/lib/access";
 import { db } from "@/lib/db";
+import { openMistakes } from "@/lib/mistakes";
 import { userRoute } from "@/lib/route";
 import type { LessonCard, Unit } from "@/lib/types";
 import { TODAY } from "@/lib/xp";
@@ -9,7 +10,7 @@ export const GET = userRoute(async ({ user }) => {
   const admin = user.role === "admin";
   const settings = await getSettings();
   const open = hasAccess(user, settings);
-  const [units, lessons, [stats], week, [group]] = await Promise.all([
+  const [units, lessons, [stats], week, [group], mistakes, [answer]] = await Promise.all([
     sql<Omit<Unit, "lessons">[]>`select u.id, u.title, u.arabic, u.published, u.group_id, g.title as "group"
       from units u left join groups g on g.id = u.group_id where (u.published or ${admin}) and ${inGroup(user)} order by u.position, u.id`,
     sql<LessonCard[]>`
@@ -38,6 +39,9 @@ export const GET = userRoute(async ({ user }) => {
         and created_at >= date_trunc('week', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent'
       group by 1`,
     sql`select title from groups where id = ${user.group_id}`,
+    openMistakes(user, settings),
+    sql`select a.lesson_id, l.title from asks a join lessons l on l.id = a.lesson_id and l.published join units u on u.id = l.unit_id and u.published and ${inGroup(user)}
+      where a.user_id = ${user.id} and a.answered_at is not null and not a.seen order by a.answered_at limit 1`,
   ]);
   const days = Array.from({ length: 7 }, (_, i) => week.find((w) => w.day === i + 1)?.xp ?? 0);
   const tashkentDay = (new Date(Date.now() + 5 * 3600e3).getUTCDay() + 6) % 7;
@@ -46,5 +50,6 @@ export const GET = userRoute(async ({ user }) => {
     units: units.map((u) => ({ ...u, lessons: lessons.filter((l) => l.unit_id === u.id) })),
     due: stats.due, week: days, today_xp: days[tashkentDay],
     group: group?.title ?? null, paid: settings.paid,
+    mistakes: mistakes.length, answer: answer ?? null,
   };
 });

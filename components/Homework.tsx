@@ -65,8 +65,10 @@ export default function Homework({ lesson: l, onSent }: { lesson: Lesson; onSent
       {s && <section className="card col">
         <div className="row"><h2 className="grow">Sizning javobingiz</h2>{homeworkTag[s.status]}</div>
         {s.score !== null && <p><b className="num" style={{ fontSize: 26 }}>{s.score}/10</b></p>}
-        {s.feedback && <p><b>O‘qituvchi:</b> <Mixed>{s.feedback}</Mixed></p>}
+        {(s.feedback || s.voice) && <p><b>O‘qituvchi:</b> {s.feedback ? <Mixed>{s.feedback}</Mixed> : "ovozli izoh qoldirdi"}</p>}
+        {s.voice && <Files files={[s.voice]} />}
         {s.note && !showForm && <p style={{ whiteSpace: "pre-line" }}><Mixed>{s.note}</Mixed></p>}
+        {s.voice && s.files.length > 0 && <p className="muted small">Siz yuborgan:</p>}
         <Files files={s.files} />
         {s.status === "pending" && !editing && <button className="btn plain s" onClick={() => setEditing(true)}>Javobni almashtirish</button>}
       </section>}

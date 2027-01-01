@@ -19,6 +19,8 @@ const paths = {
   lock: "M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3", share: "M12 15V4M8 7.5L12 4l4 3.5M6 12v8h12v-8",
   upload: "M12 15.5V4.5M7.5 9L12 4.5 16.5 9M5 15v4h14v-4",
   download: "M12 4.5v11M7.5 11L12 15.5 16.5 11M5 15v4h14v-4",
+  chat: "M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5zM8 9.5h8M8 12.8h5",
+  retry: "M5 12a7 7 0 1 1 2.2 5.1M5 18.5v-4h4",
   eye: "M3 12c2-4 5.5-6 9-6s7 2 9 6c-2 4-5.5 6-9 6s-7-2-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
 };
 export type IconName = keyof typeof paths;

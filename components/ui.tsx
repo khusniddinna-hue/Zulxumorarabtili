@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { speak } from "@/lib/speech";
+import { oggToWav, speak } from "@/lib/speech";
 import { bigScreen, haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
 import { Scene, type SceneKind } from "./Art";
@@ -8,10 +8,10 @@ import { Icon, Lattice, type IconName } from "./icons";
 import { Ink } from "./Ink";
 
 export type Route =
-  | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
+  | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" | "ask" }
   | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
   | { name: "practice"; kind: PracticeKind; lesson?: number; word?: number }
-  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "groups" | "pay" | "bot" } | { name: "edit"; lesson: number }
+  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "groups" | "pay" | "bot" | "asks"; ask?: number } | { name: "mistakes" } | { name: "hard" } | { name: "edit"; lesson: number }
   | { name: "pay" } | { name: "group"; id: number } | { name: "student"; id: string }
   | { name: "voice"; lesson?: number | "all" };
 export type Tab = "home" | "words" | "homework" | "rank" | "profile";
@@ -213,12 +213,26 @@ export function Sheet({ onClose, children }: { onClose(): void; children: React.
   return <div className="sheet-bg" onClick={onClose}><div className="sheet" role="dialog" aria-modal onClick={(e) => e.stopPropagation()}>{children}</div></div>;
 }
 
+/** Yozilgan ovoz. Havola har yangilanishda yangi imzo bilan keladi: eshitib turganda uzilmasligi uchun birinchisi qoladi (`key` fayl manzili bo‘lsin). */
+export function Playback({ src: first }: { src: string }) {
+  const [src, setSrc] = useState(first);
+  const [broken, setBroken] = useState(false);
+  const made = useRef("");
+  useEffect(() => () => { if (made.current) URL.revokeObjectURL(made.current); }, []);
+  const failed = () => {
+    if (made.current || !/\.ogg(\?|$)/.test(src)) return setBroken(true);
+    oggToWav(src).then((url) => { made.current = url; setSrc(url); }, () => setBroken(true));
+  };
+  if (broken) return <p className="muted small">Bu telefon ovozni ocha olmadi. Telegramni yangilab ko‘ring.</p>;
+  return <audio controls preload="metadata" src={src} onError={failed} />;
+}
+
 export function Files({ files }: { files: { url: string; type: string }[] }) {
   const images = files.filter((f) => f.type.startsWith("image/"));
   return (
     <>
       {images.length > 0 && <div className="thumbs">{images.map((f) => <a key={f.url} href={f.url} target="_blank" rel="noreferrer"><img src={f.url} alt="Vazifa rasmi" /></a>)}</div>}
-      {files.filter((f) => f.type.startsWith("audio/")).map((f) => <audio key={f.url} controls preload="metadata" src={f.url} />)}
+      {files.filter((f) => f.type.startsWith("audio/")).map((f) => <Playback key={f.url.split("?")[0]} src={f.url} />)}
     </>
   );
 }

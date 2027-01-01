@@ -45,6 +45,9 @@ export const PUT = adminRoute(async ({ req, params }) => {
     await tx`delete from questions where lesson_id = ${id} and id <> all(${questions.map((q) => q.id).filter((x) => x > 0)}::int[])`;
     for (const [position, q] of questions.entries()) {
       const prompt = text(q.prompt, 500), explanation = text(q.explanation, 500), options = tx.json(q.options);
+      // Variantlari yoki javobi o‘zgargan savol yangi savol hisoblanadi: eski javoblar unga to‘g‘ri kelmaydi.
+      if (q.id > 0) await tx`delete from question_answers a using questions o where o.id = ${q.id} and a.question_id = o.id
+        and (o.options <> ${options} or o.answer <> ${q.answer})`;
       if (q.id > 0) await tx`update questions set prompt = ${prompt}, options = ${options}, answer = ${q.answer},
         explanation = ${explanation}, position = ${position} where id = ${q.id} and lesson_id = ${id}`;
       else await tx`insert into questions (lesson_id, prompt, options, answer, explanation, position)
@@ -75,7 +78,8 @@ export const PUT = adminRoute(async ({ req, params }) => {
 
 export const DELETE = adminRoute(async ({ params }) => {
   const id = intParam(params.id), sql = db();
-  const files = await sql<{ key: string }[]>`select key from lesson_files where lesson_id = ${id}`;
+  const files = await sql<{ key: string }[]>`select key from lesson_files where lesson_id = ${id}
+    union all select voice->>'key' from asks where lesson_id = ${id} and voice is not null`;
   await sql`delete from lessons where id = ${id}`;
   await deleteFiles(files.map((f) => f.key));
 });

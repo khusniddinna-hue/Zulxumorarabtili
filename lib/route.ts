@@ -20,6 +20,13 @@ export const guestRoute = (fn: Handler) => wrap(requireGuest, fn);
 export const userRoute = (fn: Handler) => wrap(requireUser, fn);
 export const adminRoute = (fn: Handler) => wrap(requireAdmin, fn);
 
+/** So‘rov maydonlari va (bo‘lsa) ovoz yozuvi: ovoz bilan FormData keladi, ovozsiz JSON ham bo‘ladi. */
+export async function fields(req: Request): Promise<{ b: Record<string, unknown>; voice: File | null }> {
+  if (req.headers.get("content-type")?.includes("json")) return { b: await req.json(), voice: null };
+  const form = await req.formData(), voice = form.get("voice");
+  return { b: Object.fromEntries(form), voice: voice instanceof File && voice.size > 0 ? voice : null };
+}
+
 export function intParam(value: unknown) {
   const n = Number(value);
   if (!Number.isSafeInteger(n)) throw new HttpError(400, "Noto‘g‘ri so‘rov.");

@@ -18,9 +18,6 @@ export default function Quiz({ lesson }: { lesson: number }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<Result | null>(null);
   const [failed, setFailed] = useState("");
-  const onKey = useRef<((key: string) => boolean) | null>(null);
-  useKeys(onKey);
-  onKey.current = null;
   // Test davomida savollar almashib qolmasligi uchun birinchi kelgan ro‘yxat saqlanadi.
   useEffect(() => { if (data && !questions) setQuestions(data.questions); }, [data, questions]);
 
@@ -46,6 +43,7 @@ export default function Quiz({ lesson }: { lesson: number }) {
           <h1>{passed ? (result.completed ? "Dars yakunlandi, yulduz sizniki!" : "Zo‘r natija!") : "Yana bir urinib ko‘ring"}</h1>
           <p className="muted num">{result.total} tadan {result.right} tasi to‘g‘ri ({result.percent}%){result.xp > 0 && `, +${result.xp} ball`}</p>
           {!passed && <p className="muted">Darsni yakunlash uchun 70% kerak. So‘zlarni bir takrorlab oling.</p>}
+          {result.right < result.total && <p className="muted">Adashgan savollaringiz So‘zlar sahifasidagi "Xatolarim" mashqiga qo‘shildi.</p>}
         </div>
         <button className="btn" onClick={pop}>Darsga qaytish</button>
         <button className="btn plain" onClick={() => { setIndex(0); setAnswers({}); setResult(null); }}>Qayta yechish</button>
@@ -62,22 +60,34 @@ export default function Quiz({ lesson }: { lesson: number }) {
     if (index + 1 === questions.length) send(answers);
   };
   const pick = (i: number) => { (i === q.answer ? haptic.success : haptic.error)(); setAnswers({ ...answers, [q.id]: i }); };
-  onKey.current = (key) => {
-    if (done) { if (key !== "Enter") return false; next(); return true; }
-    const i = Number(key) - 1;
-    if (!(i in q.options)) return false;
-    pick(i);
-    return true;
-  };
   return (
     <>
       <Header title={`${index + 1} / ${questions.length}`} />
       <div className="meter"><i style={{ width: `${((index + (done ? 1 : 0)) / questions.length) * 100}%` }} /></div>
-      <h1 className="ask" key={`t${index}`}><Mixed>{q.prompt}</Mixed></h1>
-      <div className="col" key={`o${index}`} style={{ gap: 10 }}>
+      <QuestionCard key={q.id} question={q} picked={picked} onPick={pick} onNext={next} last={index + 1 === questions.length} />
+    </>
+  );
+}
+
+/** Bitta savol: variantlar, javobdan keyin izohi. Testda ham, "Xatolarim" mashqida ham shu. */
+export function QuestionCard({ question: q, picked, onPick, onNext, last }: { question: Question; picked?: number; onPick(i: number): void; onNext(): void; last: boolean }) {
+  const done = picked !== undefined;
+  const onKey = useRef<((key: string) => boolean) | null>(null);
+  useKeys(onKey);
+  onKey.current = (key) => {
+    if (done) { if (key !== "Enter") return false; onNext(); return true; }
+    const i = Number(key) - 1;
+    if (!(i in q.options)) return false;
+    onPick(i);
+    return true;
+  };
+  return (
+    <>
+      <h1 className="ask"><Mixed>{q.prompt}</Mixed></h1>
+      <div className="col" style={{ gap: 10 }}>
         {q.options.map((o, i) => (
           <button key={i} disabled={done} className={`option${done && i === q.answer ? " right" : done && i === picked ? " wrong" : ""}`}
-            onClick={() => pick(i)}>
+            onClick={() => onPick(i)}>
             <kbd className="desk">{i + 1}</kbd>
             {onlyArabic(o) ? <span className="grow"><Ar size={28}>{o}</Ar></span> : <span className="grow"><Mixed>{o}</Mixed></span>}
             {done && i === q.answer && <Icon name="check" size={22} />}{done && i === picked && i !== q.answer && <Icon name="x" size={22} />}
@@ -86,7 +96,7 @@ export default function Quiz({ lesson }: { lesson: number }) {
       </div>
       {done && <div className="foot col">
         <p><b style={{ color: picked === q.answer ? "var(--jade)" : "var(--bad)" }}>{picked === q.answer ? "To‘g‘ri!" : "Noto‘g‘ri."}</b> <Mixed>{q.explanation}</Mixed></p>
-        <button className="btn" onClick={next}>{index + 1 === questions.length ? "Natijani ko‘rish" : "Keyingi savol"}</button>
+        <button className="btn" onClick={onNext}>{last ? "Natijani ko‘rish" : "Keyingi savol"}</button>
       </div>}
     </>
   );

@@ -32,7 +32,7 @@ const cache = new Map<string, unknown>();
 
 /** Bosh sahifaning oxirgi javobi qurilmada ham saqlanadi: keyingi ochilishda server kutilmay, darhol chiqadi.
  *  Kalitida foydalanuvchi raqami bor: bitta qurilmadagi ikki Telegram hisobi bir-birinikini ko‘rmaydi. */
-const homeKey = () => `home:v1:${tg()?.initDataUnsafe?.user?.id ?? ""}`;
+const homeKey = () => `home:v2:${tg()?.initDataUnsafe?.user?.id ?? ""}`;
 function recall(path: string) {
   if (path !== "home" || cache.has(path) || !tg()?.initDataUnsafe?.user?.id) return cache.get(path);
   try {

@@ -5,6 +5,7 @@ import { letterLine, LETTERS, phraseLine, splitLetters, type Letter } from "@/li
 import { canSpeak, setTeacherAudio } from "@/lib/speech";
 import { haptic, tg } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
+import Asks from "./Asks";
 import Homework from "./Homework";
 import { Icon } from "./icons";
 import { Materials } from "./Materials";
@@ -14,10 +15,10 @@ import { writable } from "./Writing";
 
 type Part = "lesson" | "words" | "quiz" | "homework";
 
-export default function LessonScreen({ id, initial = "lesson", onPart }: { id: number; initial?: Part; onPart(p: Part): void }) {
+export default function LessonScreen({ id, initial = "lesson", onPart }: { id: number; initial?: Part | "ask"; onPart(p: Part): void }) {
   const { push, toast, refresh } = useApp();
   const { data: l, error, reload } = useApi<Lesson>(`lessons/${id}`);
-  const [part, setPart] = useState<Part>(initial);
+  const [part, setPart] = useState<Part>(initial === "ask" ? "lesson" : initial);
   useEffect(() => onPart(part));
   const { busy, run } = useAction();
   useEffect(() => { if (l) setTeacherAudio(l.audio); }, [l]);
@@ -53,6 +54,7 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
           <button className="btn" disabled={busy} onClick={finish}>
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
           </button>
+          <Asks lesson={id} focus={initial === "ask"} />
         </div>
         {l.words.length > 0 && <aside className="split-side desk"><h2>Dars so‘zlari</h2><WordList lesson={id} words={l.words} onPractice={() => push({ name: "deck", lesson: id })} /></aside>}
       </div>}
