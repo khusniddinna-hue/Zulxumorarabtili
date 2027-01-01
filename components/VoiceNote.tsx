@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { cleanVoice } from "@/lib/speech";
+import { cleanVoice, VOICE_LIMIT } from "@/lib/speech";
 import { Icon } from "./icons";
 import Recorder from "./Recorder";
 import { useAction } from "./ui";
@@ -24,7 +24,7 @@ export function VoiceNote({ file, onChange, label }: { file: File | null; onChan
     setUrl(u);
     return () => { setUrl(""); URL.revokeObjectURL(u); };
   }, [file]);
-  if (!file) return <div><Recorder label={label} disabled={busy} onDone={(f) => run(async () => onChange(await cleanVoice(f)))} /></div>;
+  if (!file) return <div><Recorder label={label} limit={VOICE_LIMIT} disabled={busy} onDone={(f) => run(async () => onChange(await cleanVoice(f)))} /></div>;
   return (
     <div className="row">
       {url && <audio className="grow" controls src={url} />}

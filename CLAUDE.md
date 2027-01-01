@@ -53,6 +53,9 @@ Preview nusxalarda baza yo'q, u yerda ilova ishlamaydi. Funksiyalar `dub1` hudud
 - `lib/brand.ts`: ilova nomi. `db/schema.sql`: jadvallar (takror ishga tushirish xavfsiz). `db/content.mjs`: boshlang'ich darslar, faqat bo'sh bazaga yoziladi.
 - O'quvchi faolligi (`Student.tsx`, `GET /api/admin/students/ID`): ovoz oxirigacha yangrasa, `lib/speech.ts` uni `lib/listens.ts` navbatiga qo'shadi, u `/api/listen` ga to'plab yuboradi va `listens` jadvalida kun bo'yicha sanaladi. Eshitishga ball berilmaydi, o'qituvchining eshitgani sanalmaydi. Yangi mashq ekrani `usePractising()` ni chaqirsin ("mashqda eshitgan" hisobi). Dars qilgan kunlar `study_days` da: `award` va `/api/listen` yozadi.
 - Dars fayllari (PDF, Word...): `lib/materials.ts` (turlari, 20 MB), `Materials.tsx`, `lesson_files` jadvali, yopiq `materials` bucket (`db/supabase-materials.sql`). Fayl Vercel cheklovidan (4,5 MB) katta bo'lishi mumkin, shuning uchun brauzer uni bir martalik imzoli manzilga o'zi yuboradi, keyin server biriktiradi. Havolasini faqat `loadLesson` beradi (`assertLesson` dan keyin). HTML va SVG qabul qilmang.
+- Ustozning ovozli izohi va javobi: `VoiceNote.tsx` yozadi (2 daqiqagacha, `cleanVoice` WAV qiladi), `fields` (`lib/route.ts`) qabul qiladi, `Playback` (`ui.tsx`) o'ynatadi. Botdan kelgan ovoz OGG bo'ladi: telefon ochmasa, `oggToWav` o'zi aylantiradi.
+- Test xatolari: `lib/mistakes.ts`, `question_answers` jadvali. `first_*` birinchi javob ("Qiyin savollar" shundan), `open` tuzatilmagan xato ("Xatolarim", `Mistakes.tsx`). Savolning varianti yoki javobi o'zgarsa, eski javoblar o'chadi.
+- Savol-javob: `lib/asks.ts`, `asks` jadvali. Ilova va bot javobi bitta `answerAsk` orqali o'tadi. Bot xabari qaysi savolniki ekani `ask_messages` da, matndan qidirmang. Botda faqat birinchi javob qabul qilinadi, o'zgartirish ilovada. Hammaga ochilgan savolda o'quvchi ismini bermang.
 - Ball: `xp_log` da `(user_id, ref)` yagona, bir ish uchun ball ikki marta berilmaydi.
 
 ## Arabcha matn
@@ -67,11 +70,11 @@ Tartib (`lib/speech.ts`): o'qituvchi yozgan ovoz (`audios` jadvali, kalit matnni
 
 ## Bot xabarlari
 
-`lib/bot.ts`: `notify` bitta odamga, `broadcast` ko'pchilikka (`bot_log` bir xabarni bir odamga ikki marta yubormaydi). Tugma manzili `/?open=...`, uni `App.tsx` dagi `startRoute` ochadi: `lesson-ID`, `homework-ID`, `homework` (tekshirish), `review`, `pay`, `payments`.
+`lib/bot.ts`: `notify` bitta odamga, `broadcast` ko'pchilikka (`bot_log` bir xabarni bir odamga ikki marta yubormaydi). Tugma manzili `/?open=...`, uni `App.tsx` dagi `startRoute` ochadi: `lesson-ID`, `homework-ID`, `homework` (tekshirish), `review`, `pay`, `payments`, `questions-ID` (ustozga savol), `ask-DARS_ID` (dars ostidagi javob).
 
-- O'qituvchilarga: vazifa yoki to'lov cheki kelsa, yangi odam ruxsat so'rasa (ikki tugma bilan).
+- O'qituvchilarga: savol kelsa (javobni shu xabarga yozadi yoki aytadi), vazifa yoki to'lov cheki kelsa, yangi odam ruxsat so'rasa (ikki tugma bilan).
 - O'quvchilarga: dars birinchi marta e'lon qilinsa (`lessons.announced`) va chiqqan darsning vazifasi o'zgarsa. Kimga borishini `audience` (`lib/access.ts`) hal qiladi.
-- O'quvchiga: vazifasi yoki cheki tekshirilsa, taklif qilgan do'sti birinchi darsini tugatsa.
+- O'quvchiga: savoliga javob kelsa, vazifasi yoki cheki tekshirilsa, taklif qilgan do'sti birinchi darsini tugatsa.
 - Kunlik eslatma: `app/api/cron/daily`, vaqti `vercel.json` da (UTC). Hobby tarifida Vercel uni belgilangan soatning istalgan daqiqasida chaqiradi. Vercel "Cron Jobs" o'rniga "Schedules" ni tavsiya qiladi, u 2026-yil dekabrda hali beta edi.
 
 Har kim xabarlarni Profilda o'chira oladi (`users.notify`), botni bloklagan bo'lsa `users.bot_blocked` belgilanadi.

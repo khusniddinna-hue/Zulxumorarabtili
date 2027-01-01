@@ -19,6 +19,7 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
   const { push, toast, refresh } = useApp();
   const { data: l, error, reload } = useApi<Lesson>(`lessons/${id}`);
   const [part, setPart] = useState<Part>(initial === "ask" ? "lesson" : initial);
+  const [focus] = useState(initial === "ask"); // onPart `initial`ni o‘zgartiradi, suriladigan joy esa esda qolsin
   useEffect(() => onPart(part));
   const { busy, run } = useAction();
   useEffect(() => { if (l) setTeacherAudio(l.audio); }, [l]);
@@ -54,7 +55,7 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
           <button className="btn" disabled={busy} onClick={finish}>
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
           </button>
-          <Asks lesson={id} focus={initial === "ask"} />
+          <Asks lesson={id} focus={focus} />
         </div>
         {l.words.length > 0 && <aside className="split-side desk"><h2>Dars so‘zlari</h2><WordList lesson={id} words={l.words} onPractice={() => push({ name: "deck", lesson: id })} /></aside>}
       </div>}
