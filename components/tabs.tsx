@@ -53,6 +53,14 @@ export function HomeTab() {
           </div>
         </section>
 
+        {home.answer && (
+          <button className="card row" onClick={() => push({ name: "lesson", id: home.answer!.lesson_id, tab: "ask" })}>
+            <span className="tag jade"><Icon name="chat" size={20} /></span>
+            <span className="grow"><h3>Savolingizga javob keldi</h3><span className="muted small">{home.answer.title}</span></span>
+            <Icon name="next" size={20} />
+          </button>
+        )}
+
         {home.due > 0 && (
           <button className="card row" onClick={() => push({ name: "deck" })}>
             <span className="tag bad"><Icon name="cards" size={20} /></span>
@@ -102,6 +110,13 @@ export function WordsTab() {
       <Banner tone="gold" scene="cards" title="So‘zlar" text={<><b>{home.due ? `${home.due} ta so‘z kutmoqda` : "Bugungi takrorlash tugadi"}</b><br />{home.due ? "Qiynalganlaringiz ko‘proq so‘raladi." : "Yangi dars o‘tsangiz, uning so‘zlari shu yerga qo‘shiladi."}</>}>
         {home.due > 0 && <button className="btn go" onClick={() => push({ name: "deck" })}>Takrorlashni boshlash<Icon name="arrow" size={22} /></button>}
       </Banner>
+      {home.mistakes > 0 && (
+        <button className="card row" onClick={() => push({ name: "mistakes" })}>
+          <span className="tag bad"><Icon name="retry" size={20} /></span>
+          <span className="grow"><h3>Xatolarim</h3><span className="muted small">Testlarda adashgan {home.mistakes} ta savolingizni qayta yeching</span></span>
+          <Icon name="next" size={20} />
+        </button>
+      )}
       <h2 style={{ padding: "8px 4px 0" }}>Mashqlar</h2>
       <PracticeTiles />
       <h2 style={{ padding: "8px 4px 0" }}>Darslar bo‘yicha</h2>
@@ -118,7 +133,7 @@ export function WordsTab() {
   );
 }
 
-type HomeworkRow = { lesson_id: number; title: string; arabic: string; homework: string; viewed: boolean; status: SubmissionStatus | null; score: number | null; feedback: string };
+type HomeworkRow = { lesson_id: number; title: string; arabic: string; homework: string; viewed: boolean; status: SubmissionStatus | null; score: number | null; feedback: string; voice: boolean };
 
 export function HomeworkTab() {
   const { push } = useApp();
@@ -137,7 +152,7 @@ export function HomeworkTab() {
             <Star sealed={r.status === "accepted"}>{r.arabic || "ض"}</Star>
             <span className="grow">
               <h3>{r.title}</h3>
-              <span className="muted small clip" style={{ display: "block" }}><Mixed>{r.status === "revise" ? r.feedback : r.homework}</Mixed></span>
+              <span className="muted small clip" style={{ display: "block" }}><Mixed>{r.status === "revise" ? r.feedback || "O‘qituvchi ovozli izoh qoldirdi" : r.homework}</Mixed></span>
               <span className="wrap" style={{ marginTop: 6 }}>
                 {r.status ? homeworkTag[r.status] : <span className="tag">Topshirilmagan</span>}
                 {r.score !== null && <span className="tag jade num">{r.score}/10</span>}
@@ -233,7 +248,7 @@ export function ProfileTab() {
         </section>
       </div>
       <section className="card row"><span className="grow"><h3>Bot xabarlari</h3>
-        <span className="muted small">{user.role === "admin" ? "O‘quvchi vazifa topshirganda xabar keladi" : "Yangi dars, yangi vazifa va so‘z takrorlash eslatmasi"}</span></span>
+        <span className="muted small">{user.role === "admin" ? "O‘quvchi vazifa topshirsa yoki savol bersa, xabar keladi" : "Yangi dars, yangi vazifa va so‘z takrorlash eslatmasi"}</span></span>
         <button className="switch" role="switch" aria-label="Bot xabarlari" aria-checked={user.notify} disabled={busy} onClick={toggle} /></section>
       <section className="card col theme"><span><h3>Ko‘rinish</h3>
         <span className="muted small">{theme === "auto" ? "Telegram tungi rejimda bo‘lsa, ilova ham tungi bo‘ladi" : theme === "dark" ? "Ilova doim tungi ko‘rinishda ochiladi" : "Ilova doim yorug‘ ko‘rinishda ochiladi"}</span></span>

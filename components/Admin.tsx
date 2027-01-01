@@ -5,14 +5,16 @@ import { haptic } from "@/lib/telegram";
 import type { Submission, Unit, User, VoiceLesson } from "@/lib/types";
 import AdminGroups, { type Group } from "./AdminGroups";
 import AdminPay from "./AdminPay";
+import AdminAsks from "./AdminAsks";
 import { Icon } from "./icons";
+import { VoiceNote, withVoice } from "./VoiceNote";
 import { Avatar, dateText, dayText, Empty, Files, Header, Loading, Mixed, Segmented, Sheet, Star, Stat, useAction, useApp } from "./ui";
 
-type AdminTab = "homework" | "lessons" | "students" | "groups" | "pay" | "bot";
-type Overview = { students: number; requests: number; active: number; pending: number; payments: number; completions: number };
+type AdminTab = "homework" | "lessons" | "students" | "groups" | "pay" | "bot" | "asks";
+type Overview = { students: number; requests: number; active: number; pending: number; asks: number; payments: number; completions: number };
 let lastTab: AdminTab = "homework"; // darsni tahrirlab qaytganda o‘sha bo‘lim ochiladi
 
-export default function Admin({ initial }: { initial?: AdminTab }) {
+export default function Admin({ initial, ask }: { initial?: AdminTab; ask?: number }) {
   const [tab, setTab] = useState<AdminTab>(initial ?? lastTab);
   const { data, reload } = useApi<Overview>("admin/overview");
   return (
@@ -23,8 +25,9 @@ export default function Admin({ initial }: { initial?: AdminTab }) {
         <Stat icon="flame" value={data?.active ?? "–"} label="Shu hafta kirgan" />
       </div>
       <Segmented value={tab} onChange={(t) => { lastTab = t; setTab(t); }}
-        options={[["homework", data?.pending ? `Vazifa (${data.pending})` : "Vazifa"], ["lessons", "Darslar"], ["students", data?.requests ? `O‘quvchi (${data.requests})` : "O‘quvchi"], ["groups", "Guruhlar"], ["pay", data?.payments ? `To‘lov (${data.payments})` : "To‘lov"], ["bot", "Bot"]]} />
+        options={[["homework", data?.pending ? `Vazifa (${data.pending})` : "Vazifa"], ["asks", data?.asks ? `Savol (${data.asks})` : "Savol"], ["lessons", "Darslar"], ["students", data?.requests ? `O‘quvchi (${data.requests})` : "O‘quvchi"], ["groups", "Guruhlar"], ["pay", data?.payments ? `To‘lov (${data.payments})` : "To‘lov"], ["bot", "Bot"]]} />
       {tab === "homework" && <Review onChange={reload} />}
+      {tab === "asks" && <AdminAsks open={ask} onChange={reload} />}
       {tab === "lessons" && <Lessons />}
       {tab === "students" && <Students onChange={reload} />}
       {tab === "groups" && <AdminGroups />}
@@ -62,8 +65,9 @@ function Grade({ row: r, onDone }: { row: Row; onDone(): void }) {
   const { busy, run } = useAction();
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const [voice, setVoice] = useState<File | null>(null);
   const send = (status: "accepted" | "revise") => run(async () => {
-    await api(`admin/submissions/${r.id}`, { body: { status, score, feedback } });
+    await api(`admin/submissions/${r.id}`, { body: withVoice({ status, score, feedback }, voice) });
     haptic.success();
     toast(status === "accepted" ? "Baho qo‘yildi" : "Tuzatishga qaytarildi");
     onDone();
@@ -74,11 +78,12 @@ function Grade({ row: r, onDone }: { row: Row; onDone(): void }) {
       <p className="muted small">Topshiriq: <Mixed>{r.homework}</Mixed></p>
       {r.note && <p className="card" style={{ whiteSpace: "pre-line" }}><Mixed>{r.note}</Mixed></p>}
       <Files files={r.files} />
-      {r.status !== "pending" ? r.feedback && <p><b>Izohingiz:</b> {r.feedback}</p> : <>
+      {r.status !== "pending" ? <>{r.feedback && <p><b>Izohingiz:</b> {r.feedback}</p>}{r.voice && <><b>Ovozli izohingiz:</b><Files files={[r.voice]} /></>}</> : <>
         <h3>Baho</h3>
         <div className="scores num">{Array.from({ length: 10 }, (_, i) => <button key={i} aria-pressed={score === i + 1} onClick={() => { haptic.tap(); setScore(i + 1); }}>{i + 1}</button>)}</div>
-        <textarea aria-label="Izoh" placeholder="O‘quvchiga izoh (qaytarsangiz, albatta yozing)" value={feedback} onChange={(e) => setFeedback(e.target.value)} />
-        <div className="row"><button className="btn plain" disabled={busy || !feedback.trim()} onClick={() => send("revise")}>Qaytarish</button>
+        <textarea aria-label="Izoh" placeholder="O‘quvchiga izoh (qaytarsangiz, yozing yoki ayting)" value={feedback} onChange={(e) => setFeedback(e.target.value)} />
+        <VoiceNote file={voice} onChange={setVoice} label="Ovozli izoh" />
+        <div className="row"><button className="btn plain" disabled={busy || (!feedback.trim() && !voice)} onClick={() => send("revise")}>Qaytarish</button>
           <button className="btn" disabled={busy || !score} onClick={() => send("accepted")}>Qabul qilish</button></div>
       </>}
     </>
@@ -119,6 +124,10 @@ function Lessons() {
         <span className="tag bad"><Icon name="mic" size={20} /></span>
         <span className="grow"><h3>Ovoz yozish</h3><span className="muted small num">{spoken.length} tadan {spoken.filter((i) => i.audio).length} tasi yozilgan</span></span>
         <Icon name="next" size={20} /></button>}
+      <button className="card row" onClick={() => push({ name: "hard" })}>
+        <span className="tag gold"><Icon name="retry" size={20} /></span>
+        <span className="grow"><h3>Qiyin savollar</h3><span className="muted small">O‘quvchilar testlarda eng ko‘p adashgan savollar</span></span>
+        <Icon name="next" size={20} /></button>
       <div className="admin-units">
         {home.units.map((u, ui) => (
           <section className="col" style={{ gap: 8 }} key={u.id}>
@@ -252,8 +261,9 @@ function Bot() {
         <ul className="muted" style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
           <li>Sizga: yangi odam ilovaga ruxsat so‘rasa (javobni botning o‘zida berasiz)</li>
           <li>Sizga: o‘quvchi vazifa topshirsa yoki to‘lov cheki yuborsa</li>
+          <li>Sizga: o‘quvchi dars bo‘yicha savol bersa (javobni shu xabarning o‘zida yozasiz yoki aytasiz)</li>
           <li>O‘quvchilarga: yangi dars chiqsa yoki darsga yangi vazifa qo‘shilsa (saqlashdan oldin o‘chirib qo‘yish mumkin)</li>
-          <li>O‘quvchiga: vazifasi yoki cheki tekshirilsa</li>
+          <li>O‘quvchiga: vazifasi yoki cheki tekshirilsa, savoliga javob kelsa</li>
           <li>O‘quvchiga: takrorlanadigan so‘zi bo‘lsa va o‘sha kuni hali shug‘ullanmagan bo‘lsa, kechki 18:00 dan 19:00 gacha</li>
         </ul></>}
       {!data.other && !data.connected && <><button className="btn" disabled={busy} onClick={connect}>Botni ulash</button>

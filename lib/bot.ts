@@ -22,31 +22,40 @@ export async function telegram<T = unknown>(method: string, body: object = {}): 
 export const appUrl = () =>
   process.env.APP_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
 
+/** Botga yuborilgan faylni Telegram’dan oladi (ovozli xabar). */
+export async function telegramFile(fileId: string) {
+  const { file_path } = await telegram<{ file_path: string }>("getFile", { file_id: fileId });
+  const res = await fetch(`${API}/file/bot${botToken()}/${file_path}`, { signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`Telegram fayl: ${res.status}`);
+  return res.arrayBuffer();
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** `go`: tugma ilovaning qaysi sahifasini ochadi (components/App.tsx dagi startRoute). */
 type Link = { button?: string; go?: string; /** Ilova tugmasi o‘rniga: bosilganda botga xabar beradigan tugmalar. */ choices?: Choice[] };
-export type Choice = { text: string; callback_data: string };
+export type Choice = { text: string } & ({ callback_data: string } | { /** Ilovaning shu sahifasini ochadi. */ open: string });
 
-/** Hech qachon xato bermaydi: o‘quvchi botni ochmagan yoki bloklagan bo‘lsa, unga boshqa ommaviy xabar yuborilmaydi. */
+/** Xabar raqamini qaytaradi, ketmagan bo‘lsa 0. Hech qachon xato bermaydi: o‘quvchi botni ochmagan yoki bloklagan bo‘lsa, unga boshqa ommaviy xabar yuborilmaydi. */
 export async function notify(chatId: string, text: string, { button = "Ilovani ochish", go, choices }: Link = {}) {
-  const url = appUrl() && `${appUrl()}/${go ? `?open=${go}` : ""}`;
-  const send = () => telegram("sendMessage", {
-    chat_id: chatId, text,
-    ...(choices ? choices.length > 0 && { reply_markup: { inline_keyboard: [choices] } } : url && { reply_markup: { inline_keyboard: [[{ text: button, web_app: { url } }]] } }),
+  const page = (to?: string) => `${appUrl()}/${to ? `?open=${to}` : ""}`;
+  const keys = choices ? choices.filter((c) => !("open" in c) || appUrl()).map((c) => ("open" in c ? { text: c.text, web_app: { url: page(c.open) } } : c))
+    : appUrl() ? [{ text: button, web_app: { url: page(go) } }] : [];
+  const send = () => telegram<{ message_id: number }>("sendMessage", {
+    chat_id: chatId, text, ...(keys.length > 0 && { reply_markup: { inline_keyboard: [keys] } }),
   });
   try {
-    await send().catch(async (e) => {
+    const sent = await send().catch(async (e) => {
       if (!(e instanceof TelegramError) || e.code !== 429) throw e;
       await sleep(Math.min(e.retryAfter, 30) * 1000);
       return send();
     });
-    return true;
+    return sent.message_id;
   } catch (e) {
     console.warn("notify:", (e as Error).message);
     if (e instanceof TelegramError && (e.code === 403 || /chat not found/i.test(e.message)))
       await db()`update users set bot_blocked = true where id = ${chatId}`.catch(console.error);
-    return false;
+    return 0;
   }
 }
 
@@ -72,5 +81,5 @@ export const UPDATES = ["message", "callback_query"];
 /** Yangi vazifa yoki ruxsat so‘rovi haqida o‘qituvchilarga (xabarni o‘chirib qo‘yganlardan tashqari). */
 export async function notifyTeachers(text: string, link: Link = { button: "Vazifani tekshirish", go: "homework" }) {
   const teachers = await db()<{ id: string }[]>`select id::text from users where role = 'admin' and notify and not bot_blocked`;
-  await Promise.all(teachers.map((t) => notify(t.id, text, link)));
+  return Promise.all(teachers.map(async (t) => ({ chat: t.id, message: await notify(t.id, text, link) })));
 }

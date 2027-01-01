@@ -11,7 +11,10 @@ export type LessonCard = {
   viewed: boolean; completed: boolean; quiz_best: number | null; homework_status: SubmissionStatus | null; locked: boolean;
 };
 export type Unit = { id: number; title: string; arabic: string; published: boolean; group_id: number | null; group: string | null; lessons: LessonCard[] };
-export type Home = { user: User; units: Unit[]; due: number; today_xp: number; week: number[]; group: string | null; paid: boolean };
+export type Home = { user: User; units: Unit[]; due: number; today_xp: number; week: number[]; group: string | null; paid: boolean;
+  /** Tuzatilmagan test xatolari soni; `answer`: savoliga kelgan, hali ko‘rilmagan javob. */
+  mistakes: number; answer: { lesson_id: number; title: string } | null;
+};
 export type Plan = { id: number; title: string; days: number; price: number };
 export type PayMethod = "card" | "click" | "payme" | "manual";
 export type PayStatus = "pending" | "paid" | "rejected" | "cancelled";
@@ -26,13 +29,17 @@ export type Attachment = { url: string; type: string };
 export type Material = { id: number; name: string; size: number; url: string };
 export type Submission = {
   id: number; lesson_id: number; note: string; files: Attachment[]; status: SubmissionStatus;
-  score: number | null; feedback: string; submitted_at: string;
+  score: number | null; feedback: string; voice: Attachment | null; submitted_at: string;
 };
 export type Lesson = {
   id: number; unit_id: number; title: string; arabic: string; summary: string; video_url: string; body: string;
   homework: string; published: boolean; announced: boolean; audio: Record<string, string>; words: Word[]; questions: Question[]; files: Material[]; submission: Submission | null;
   viewed: boolean; completed: boolean; quiz_best: number | null;
 };
+/** O‘quvchining dars bo‘yicha savoli. `mine`: o‘ziniki, qolganlari hammaga ochilgan (ismsiz). */
+export type Ask = { id: number; text: string; created_at: string; answer: string; voice: Attachment | null; answered_at: string | null; shared: boolean; seen: boolean; mine: boolean };
+export type Mistake = Question & { lesson: string };
+export type HardQuestion = Question & { lesson_id: number; lesson: string; total: number; wrong: number; popular: number | null; names: string[] };
 export type Reward = { xp: number; streak: number };
 export const PRACTICE_KINDS = ["sound", "listen", "speak", "write"] as const;
 export type PracticeKind = (typeof PRACTICE_KINDS)[number];

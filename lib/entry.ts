@@ -12,7 +12,7 @@ export async function requestEntry(user: User) {
     update users u set entry = 'pending' where u.id = ${user.id} and u.entry = 'new' and u.role = 'student'
     returning (select title from groups g where g.id = u.group_id) as "group", (select first_name from users i where i.id = u.invited_by) as inviter`;
   if (!asked) return null;
-  return () => notifyTeachers(
+  return async () => void await notifyTeachers(
     `Yangi o‘quvchi ilovaga ruxsat so‘rayapti 🔑\n\nIsmi: ${personName(user)}${asked.group ? `\nGuruh: ${asked.group}` : ""}${asked.inviter ? `\nTaklif qilgan: ${asked.inviter}` : ""}`,
     { choices: [{ text: "✅ Ruxsat berish", callback_data: `entry:yes:${user.id}` }, { text: "❌ Rad etish", callback_data: `entry:no:${user.id}` }] });
 }

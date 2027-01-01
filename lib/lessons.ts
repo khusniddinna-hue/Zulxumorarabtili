@@ -8,6 +8,8 @@ import type { Lesson, Material, Question, Submission, User, Word } from "./types
 type StoredFile = { key: string; type: string };
 export const signFiles = (files: StoredFile[]) => files.map((f) => ({ url: signFile(f.key), type: f.type }));
 
+export const signVoice = (voice: StoredFile | null) => (voice ? signFiles([voice])[0] : null);
+
 /** Dars shu foydalanuvchiga ochiqmi: ko‘rinadigan, o‘z guruhiniki va pullik rejimda to‘langan (yoki bepul). */
 export async function assertLesson(id: number, user: User) {
   const [row] = await db()<{ id: number; homework: string; title: string }[]>`
@@ -29,14 +31,14 @@ export async function loadLesson(id: number, user: User): Promise<Lesson> {
       where lesson_id = ${id} order by position, w.id`,
     sql<Question[]>`select id, prompt, options, answer, explanation from questions where lesson_id = ${id} order by position, id`,
     lessonFiles(id),
-    sql`select id, lesson_id, note, files, status, score, feedback, submitted_at from submissions where lesson_id = ${id} and user_id = ${user.id}`,
+    sql`select id, lesson_id, note, files, status, score, feedback, voice, submitted_at from submissions where lesson_id = ${id} and user_id = ${user.id}`,
     sql`select viewed_at, completed_at, quiz_best from lesson_progress where lesson_id = ${id} and user_id = ${user.id}`,
   ]);
   return {
     ...(lesson as unknown as Lesson), homework,
     words: [...words], audio: await audioFor(lessonTexts({ body: lesson.body, words }).map((t) => t.text)),
     questions: [...questions], files,
-    submission: submission ? ({ ...submission, files: signFiles(submission.files) } as Submission) : null,
+    submission: submission ? ({ ...submission, files: signFiles(submission.files), voice: signVoice(submission.voice) } as Submission) : null,
     viewed: !!progress?.viewed_at, completed: !!progress?.completed_at, quiz_best: progress?.quiz_best ?? null,
   };
 }
