@@ -128,6 +128,10 @@ function Lessons() {
         <span className="tag gold"><Icon name="retry" size={20} /></span>
         <span className="grow"><h3>Qiyin savollar</h3><span className="muted small">O‘quvchilar testlarda eng ko‘p adashgan savollar</span></span>
         <Icon name="next" size={20} /></button>
+      <button className="card row" onClick={() => push({ name: "watch" })}>
+        <span className="tag jade"><Icon name="play" size={20} /></span>
+        <span className="grow"><h3>Video va listening hisobi</h3><span className="muted small">Kim necha marta ko‘rgan va eshitgan</span></span>
+        <Icon name="next" size={20} /></button>
       <div className="admin-units">
         {home.units.map((u, ui) => (
           <section className="col" style={{ gap: 8 }} key={u.id}>

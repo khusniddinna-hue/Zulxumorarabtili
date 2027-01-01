@@ -166,6 +166,10 @@ button.item:active { background: var(--sunken); }
 .certificate { display: block; width: 100%; aspect-ratio: 1600 / 1130; border-radius: var(--r-s); background: var(--sunken); }
 
 /* Dars matni */
+.views { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; overflow-wrap: anywhere; }
+.views svg { flex: none; margin-top: 2px; color: var(--main-ink); }
+.views.none, .views.none svg { color: var(--muted); }
+.listening audio { margin-top: 2px; }
 .video { aspect-ratio: 16/9; width: 100%; border: 0; border-radius: var(--r); background: #000; display: block; }
 .prose { display: flex; flex-direction: column; gap: 12px; }
 .prose h2 { margin-top: 10px; }

@@ -11,7 +11,7 @@ export type Route =
   | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" | "ask" }
   | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
   | { name: "practice"; kind: PracticeKind; lesson?: number; word?: number }
-  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "groups" | "pay" | "bot" | "asks"; ask?: number } | { name: "mistakes" } | { name: "hard" } | { name: "edit"; lesson: number }
+  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "groups" | "pay" | "bot" | "asks"; ask?: number } | { name: "mistakes" } | { name: "hard" } | { name: "watch"; lesson?: number } | { name: "edit"; lesson: number }
   | { name: "pay" } | { name: "group"; id: number } | { name: "student"; id: string }
   | { name: "voice"; lesson?: number | "all" };
 export type Tab = "home" | "words" | "homework" | "rank" | "profile";
@@ -214,7 +214,7 @@ export function Sheet({ onClose, children }: { onClose(): void; children: React.
 }
 
 /** Yozilgan ovoz. Havola har yangilanishda yangi imzo bilan keladi: eshitib turganda uzilmasligi uchun birinchisi qoladi (`key` fayl manzili bo‘lsin). */
-export function Playback({ src: first }: { src: string }) {
+export function Playback({ src: first, label, ...on }: { src: string; label?: string } & Pick<React.ComponentProps<"audio">, "onPlay" | "onPause" | "onSeeking" | "onTimeUpdate">) {
   const [src, setSrc] = useState(first);
   const [broken, setBroken] = useState(false);
   const made = useRef("");
@@ -224,7 +224,7 @@ export function Playback({ src: first }: { src: string }) {
     oggToWav(src).then((url) => { made.current = url; setSrc(url); }, () => setBroken(true));
   };
   if (broken) return <p className="muted small">Bu telefon ovozni ocha olmadi. Telegramni yangilab ko‘ring.</p>;
-  return <audio controls preload="metadata" src={src} onError={failed} />;
+  return <audio controls preload="metadata" src={src} aria-label={label} {...on} onError={failed} />;
 }
 
 export function Files({ files }: { files: { url: string; type: string }[] }) {

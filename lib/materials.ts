@@ -23,8 +23,8 @@ export function materialExt(name: string, mime = "") {
   return ext ? undefined : Object.keys(MATERIALS).find((e) => MATERIALS[e] === mime);
 }
 
-/** Brauzerning o‘zi ko‘rsata oladigan turlar. Qolganlari (Word, Excel...) yuklab olinadi. */
-export const viewable = (key: string) => /\.(pdf|jpg|png)$/.test(key);
+/** Brauzerning o‘zi ko‘rsata (listeningni o‘ynata) oladigan turlar. Qolganlari (Word, Excel...) yuklab olinadi. */
+export const viewable = (key: string) => /\.(pdf|jpg|png|mp3|m4a|aac|ogg|wav)$/.test(key);
 
 export const sizeText = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;

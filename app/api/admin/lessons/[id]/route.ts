@@ -79,6 +79,7 @@ export const PUT = adminRoute(async ({ req, params }) => {
 export const DELETE = adminRoute(async ({ params }) => {
   const id = intParam(params.id), sql = db();
   const files = await sql<{ key: string }[]>`select key from lesson_files where lesson_id = ${id}
+    union all select key from listenings where lesson_id = ${id} and key is not null
     union all select voice->>'key' from asks where lesson_id = ${id} and voice is not null`;
   await sql`delete from lessons where id = ${id}`;
   await deleteFiles(files.map((f) => f.key));

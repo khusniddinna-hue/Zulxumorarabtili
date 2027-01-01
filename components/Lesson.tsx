@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { letterLine, LETTERS, phraseLine, splitLetters, type Letter } from "@/lib/arabic";
 import { canSpeak, setTeacherAudio } from "@/lib/speech";
-import { haptic, tg } from "@/lib/telegram";
+import { haptic } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import Asks from "./Asks";
 import Homework from "./Homework";
 import { Icon } from "./icons";
 import { Materials } from "./Materials";
+import { Listenings, Media } from "./Media";
 import { PracticeTiles } from "./Practice";
 import { Ar, Banner, Header, Loading, Mixed, Segmented, Sheet, Sound, Star, useAction, useApp, usePlaying, useSpeak } from "./ui";
 import { writable } from "./Writing";
@@ -45,12 +46,13 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
       {parts.length > 1 && <Segmented value={part} options={parts} onChange={setPart} />}
 
       {part === "lesson" && <Banner title={l.title} scene="lesson" glyph={l.arabic || "ض"} text={l.summary && <Mixed>{l.summary}</Mixed>}>
-        {l.words.length + l.questions.length > 0 && <div className="wrap chips num">{l.words.length > 0 && <span><Icon name="cards" size={18} />{l.words.length} ta so‘z</span>}{l.questions.length > 0 && <span><Icon name="check" size={18} />{l.questions.length} ta savol</span>}</div>}
+        {l.words.length + l.questions.length + l.listenings.length > 0 && <div className="wrap chips num">{l.words.length > 0 && <span><Icon name="cards" size={18} />{l.words.length} ta so‘z</span>}{l.questions.length > 0 && <span><Icon name="check" size={18} />{l.questions.length} ta savol</span>}{l.listenings.length > 0 && <span><Icon name="sound" size={18} />{l.listenings.length} ta listening</span>}</div>}
       </Banner>}
       {part === "lesson" && <div className={`split${l.words.length ? "" : " solo"}`}>
         <div className="split-main">
-          {l.video_url && <Video url={l.video_url} title={l.title} />}
-          {l.body ? <article className="card"><Prose text={l.body} /></article> : !l.video_url && !l.files.length && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
+          {l.video_url && <Media url={l.video_url} title={l.title} lesson={id} />}
+          {l.listenings.length > 0 && <Listenings lesson={id} items={l.listenings} />}
+          {l.body ? <article className="card"><Prose text={l.body} /></article> : !l.video_url && !l.files.length && !l.listenings.length && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
           {l.files.length > 0 && <Materials files={l.files} />}
           <button className="btn" disabled={busy} onClick={finish}>
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
@@ -151,19 +153,4 @@ export function Prose({ text }: { text: string }) {
   }
   flush();
   return <div className="prose">{out}</div>;
-}
-
-export function videoSource(url: string): { kind: "frame" | "file" | "link"; src: string } {
-  const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/);
-  if (yt) return { kind: "frame", src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&playsinline=1` };
-  const drive = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
-  if (drive) return { kind: "frame", src: `https://drive.google.com/file/d/${drive[1]}/preview` };
-  return { kind: /\.(mp4|webm|mov)(\?|$)/i.test(url) ? "file" : "link", src: url };
-}
-
-function Video({ url, title }: { url: string; title: string }) {
-  const v = videoSource(url);
-  if (v.kind === "frame") return <iframe className="video" src={v.src} title={title} allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
-  if (v.kind === "file") return <video className="video" src={v.src} controls playsInline preload="metadata" />;
-  return <button className="btn soft" onClick={() => tg()?.openLink(v.src)}><Icon name="play" size={20} />Video darsni ochish</button>;
 }
